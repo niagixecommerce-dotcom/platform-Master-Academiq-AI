@@ -902,6 +902,9 @@
           </div>
         </div>
         <div class="admin-hero-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-cloud-sync" style="background:rgba(255,255,255,0.14);color:#fef9c3;border-color:rgba(253,230,138,0.5);">
+            <span id="cloud-sync-badge">💾 Mod Tempatan (Klik untuk Sinkron Phone ↔ PC)</span>
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-hero-new-buyer">+ Daftar Pembeli</button>
         </div>
       </div>
@@ -1126,6 +1129,52 @@
     </div>
   </div>
 
+  <!-- MODAL: CLOUD SYNC -->
+  <div id="modal-cloud-sync" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Sinkronisasi Awan (Phone &harr; PC)</h3>
+          <p class="modal-sub">Supaya data pembeli sama di semua peranti (Phone, PC, Tablet).</p>
+        </div>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-cloud-sync">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-info" style="margin-bottom:0;">
+          <strong>Kenapa data di Phone &amp; PC berbeza sebelum ini?</strong><br />
+          Laman statik (GitHub Pages) menyimpan data dalam pelayar masing-masing. Sambungkan 1 pangkalan data awan percuma (Firebase Realtime Database) di bawah supaya setiap perubahan di Phone terus muncul di PC dan sebaliknya.
+        </div>
+
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:0.83rem;">
+          <strong>Cara Dapatkan URL Percuma (1 Minit):</strong>
+          <ol style="margin:6px 0 0;padding-left:18px;line-height:1.6;">
+            <li>Buka <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">console.firebase.google.com</a> dan cipta projek baharu.</li>
+            <li>Pilih menu <strong>Build &rarr; Realtime Database &rarr; Create Database</strong>, pilih <strong>Start in test mode</strong>.</li>
+            <li>Salin URL pangkalan data (contoh: <code>https://projek-anda-default-rtdb.asia-southeast1.firebasedatabase.app</code>).</li>
+            <li>Tampal URL tersebut di bawah dan tekan <strong>Simpan &amp; Sinkron</strong>.</li>
+          </ol>
+        </div>
+
+        <form id="cloud-sync-form" class="stack-form">
+          <div class="field">
+            <label for="cloud-sync-url">URL Firebase Realtime Database / JSON Endpoint</label>
+            <input id="cloud-sync-url" type="url" placeholder="https://projek-anda-default-rtdb.asia-southeast1.firebasedatabase.app" />
+          </div>
+          <div id="cloud-sync-error" class="alert-error hidden"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary btn-sm">Simpan &amp; Sinkron Sekarang</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-sync-setup">Salin Link Setup Untuk Phone</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-pull-cloud">Muat Turun Dari Awan</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-disconnect-cloud">Putuskan Sambungan</button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline close-modal" data-modal="modal-cloud-sync">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CHANGE PASSWORD -->
   <div id="modal-password" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
@@ -1155,7 +1204,9 @@
     const DB_KEY = 'niagix_platform_db_v1';
     const SESSION_KEY = 'niagix_platform_session_v1';
     const BASE_URL_KEY = 'niagix_platform_base_url_v1';
+    const CLOUD_URL_KEY = 'niagix_platform_cloud_url_v1';
     const DEFAULT_PLATFORM_URL = 'https://niagixecommerce-dotcom.github.io/platform-Master-Academiq-AI/';
+    const DEFAULT_CLOUD_URL = 'https://master-akademiq-ai-default-rtdb.asia-southeast1.firebasedatabase.app/';
 
     const CATEGORY_LABELS = {
       playbook: 'Playbook',
@@ -1384,8 +1435,71 @@
       return initial;
     }
 
+    function getCloudUrl() {
+      return (localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL || '').trim();
+    }
+
+    function getCloudEndpoint(rawUrl = getCloudUrl()) {
+      if (!rawUrl) return '';
+      const clean = rawUrl.replace(/\/+$/, '');
+      if (clean.endsWith('.json')) return clean;
+      if (clean.includes('firebasedatabase.app') || clean.includes('firebaseio.com')) {
+        return `${clean}/niagix_platform_db.json`;
+      }
+      return clean;
+    }
+
+    function updateCloudBadge(statusText = null) {
+      const badge = $('#cloud-sync-badge');
+      if (!badge) return;
+      const url = getCloudUrl();
+      if (!url) {
+        badge.textContent = '💾 Mod Tempatan (Klik untuk Sinkron Phone ↔ PC)';
+        return;
+      }
+      badge.textContent = statusText || '☁️ Tersinkron Awan (Phone ↔ PC)';
+    }
+
+    async function pullFromCloud() {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) return false;
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data && Array.isArray(data.users) && Array.isArray(data.catalog)) {
+          localStorage.setItem(DB_KEY, JSON.stringify(data));
+          updateCloudBadge('☁️ Tersinkron Awan (Phone ↔ PC)');
+          return true;
+        }
+      } catch {
+        updateCloudBadge('⚠️ Ralat Sinkron Awan');
+      }
+      return false;
+    }
+
+    async function pushToCloud(db) {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) return false;
+      try {
+        updateCloudBadge('⏳ Menyinkron ke awan...');
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        if (!res.ok) throw new Error('Gagal simpan ke awan');
+        updateCloudBadge('☁️ Tersinkron Awan (Phone ↔ PC)');
+        return true;
+      } catch {
+        updateCloudBadge('⚠️ Gagal Simpan ke Awan');
+        return false;
+      }
+    }
+
     function saveDb(db) {
       localStorage.setItem(DB_KEY, JSON.stringify(db));
+      pushToCloud(db);
     }
 
     function openModal(id) { $(`#${id}`).classList.remove('hidden'); }
@@ -1404,6 +1518,17 @@
 
     async function bootstrap() {
       const params = new URLSearchParams(window.location.search);
+      const syncParam = params.get('sync');
+      if (syncParam) {
+        const decodedSync = decodeBase64Url(syncParam);
+        if (decodedSync && typeof decodedSync.u === 'string' && decodedSync.u.startsWith('http')) {
+          localStorage.setItem(CLOUD_URL_KEY, decodedSync.u);
+          showToast('Sinkronisasi Awan berjaya disambungkan ke peranti ini!');
+        }
+      }
+
+      await pullFromCloud();
+
       const token = params.get('akses');
       if (token) {
         const parsed = decodeBase64Url(token);
@@ -1531,6 +1656,7 @@
 
     // ==================== ADMIN DASHBOARD ====================
     async function loadAdminData() {
+      updateCloudBadge();
       const db = await getDb();
       const buyers = db.users.filter((u) => u.role === 'buyer');
       const pbCount = db.catalog.filter((c) => c.category === 'playbook').length;
@@ -1940,6 +2066,7 @@
         }
       }
 
+      await pullFromCloud();
       const db = await getDb();
       const user = db.users.find((u) => u.email.toLowerCase() === email && u.passwordHash === pwHash);
       if (!user) {
@@ -2019,6 +2146,62 @@
       bubble.textContent = MASCOT_TIPS[mascotTipIndex];
       bubble.style.transform = 'scale(1.03)';
       setTimeout(() => { bubble.style.transform = 'scale(1)'; }, 180);
+    });
+
+    $('#btn-cloud-sync').addEventListener('click', () => {
+      $('#cloud-sync-url').value = getCloudUrl();
+      $('#cloud-sync-error').classList.add('hidden');
+      openModal('modal-cloud-sync');
+    });
+
+    $('#cloud-sync-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('#cloud-sync-error');
+      errEl.classList.add('hidden');
+      const rawUrl = $('#cloud-sync-url').value.trim();
+      if (!rawUrl || !rawUrl.startsWith('http')) {
+        errEl.textContent = 'Sila masukkan URL yang sah (bermula dengan https://).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      localStorage.setItem(CLOUD_URL_KEY, rawUrl);
+      const db = await getDb();
+      const ok = await pushToCloud(db);
+      if (!ok) {
+        errEl.textContent = 'Gagal menyambung ke URL awan. Pastikan Realtime Database berada dalam "test mode" atau URL betul.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      closeModal('modal-cloud-sync');
+      showToast('Berjaya disambung & disinkron ke awan!');
+    });
+
+    $('#btn-copy-sync-setup').addEventListener('click', async () => {
+      const rawUrl = $('#cloud-sync-url').value.trim() || getCloudUrl();
+      if (!rawUrl) {
+        showToast('Masukkan dan simpan URL awan dahulu.', 'error');
+        return;
+      }
+      const base = getEffectiveBaseUrl();
+      const setupLink = `${base}?sync=${encodeBase64Url({ u: rawUrl })}`;
+      await copyText(setupLink, 'Link setup Phone berjaya disalin! Buka link ini di Phone anda sekali sahaja.');
+    });
+
+    $('#btn-pull-cloud').addEventListener('click', async () => {
+      const ok = await pullFromCloud();
+      if (ok) {
+        showToast('Data terkini berjaya dimuat turun dari awan!');
+        await loadAdminData();
+      } else {
+        showToast('Tiada data di awan atau gagal memuat turun.', 'error');
+      }
+    });
+
+    $('#btn-disconnect-cloud').addEventListener('click', () => {
+      localStorage.removeItem(CLOUD_URL_KEY);
+      $('#cloud-sync-url').value = '';
+      updateCloudBadge();
+      showToast('Sambungan awan diputuskan. Kembali ke mod tempatan.');
     });
 
     $('#btn-hero-new-buyer').addEventListener('click', () => openBuyerModal(null));
