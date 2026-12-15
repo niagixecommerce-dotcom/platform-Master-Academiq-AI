@@ -72,28 +72,160 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Login */
+    /* Login Full-Page Layout */
     .login-shell {
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 24px 20px;
       background:
-        radial-gradient(circle at top left, rgba(212, 175, 55, 0.16), transparent 45%),
-        radial-gradient(circle at bottom right, rgba(126, 34, 206, 0.18), transparent 50%),
-        linear-gradient(160deg, #fdfbff 0%, #f5ebff 50%, #fef9ee 100%);
+        radial-gradient(circle at 12% 15%, rgba(212, 175, 55, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(126, 34, 206, 0.22), transparent 45%),
+        linear-gradient(155deg, #fdfbff 0%, #f3e8ff 48%, #fef9ee 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .login-top-hero {
+      text-align: center;
+      max-width: 920px;
+      margin: 0 auto 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-top-title {
+      margin: 10px 0 6px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(2rem, 4.2vw, 3.15rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #2e1065 0%, #6b21a8 52%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 18px rgba(107, 33, 168, 0.12);
+    }
+
+    .login-top-sub {
+      margin: 0 auto;
+      max-width: 640px;
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .title-divider {
+      width: 110px;
+      height: 4px;
+      margin: 12px auto 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4c1d95, #d4af37, #7e22ce);
+    }
+
+    .login-grid {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: stretch;
+      z-index: 1;
+    }
+
+    .login-showcase {
+      background: linear-gradient(145deg, #2e1065 0%, #4c1d95 55%, #6b21a8 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 22px;
+      padding: 30px;
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-showcase::after {
+      content: '';
+      position: absolute;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.22), transparent 70%);
+      bottom: -90px; right: -70px;
+      pointer-events: none;
+    }
+
+    .showcase-head {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .showcase-head h2 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: #fde68a;
+    }
+
+    .showcase-head p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .showcase-pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .pillar-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      border-radius: 14px;
+      padding: 14px 12px;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .pillar-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .pillar-icon { font-size: 1.4rem; margin-bottom: 6px; }
+    .pillar-title { font-weight: 700; font-size: 0.92rem; color: #fde68a; }
+    .pillar-desc { font-size: 0.78rem; color: rgba(255, 255, 255, 0.84); margin-top: 3px; }
+
+    .showcase-highlights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .highlight-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #fef9c3;
     }
 
     .login-card {
       width: 100%;
-      max-width: 440px;
       background: var(--surface);
       border: 1.5px solid rgba(212, 175, 55, 0.45);
-      border-radius: 20px;
-      padding: 34px 32px;
+      border-radius: 22px;
+      padding: 34px 30px;
       box-shadow: var(--shadow-lg);
       position: relative;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .login-card::before {
@@ -112,19 +244,28 @@
       color: #5b21b6;
       background: linear-gradient(135deg, #f3e8ff, #fef3c7);
       border: 1px solid rgba(212, 175, 55, 0.45);
-      padding: 4px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 12px;
     }
 
-    .login-card h1 {
+    .login-card h2 {
       margin: 0 0 6px;
-      font-size: 1.55rem;
-      background: linear-gradient(135deg, #2e1065, #6b21a8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 1.4rem;
+      color: var(--text);
     }
-    .subtitle { margin: 0 0 22px; color: var(--text-muted); font-size: 0.9rem; }
+    .subtitle { margin: 0 0 20px; color: var(--text-muted); font-size: 0.9rem; }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 880px) {
+      .login-grid { grid-template-columns: 1fr; }
+      .showcase-pillars { grid-template-columns: 1fr; }
+    }
 
     /* Forms */
     .stack-form { display: flex; flex-direction: column; gap: 16px; }
@@ -542,32 +683,98 @@
 
   <!-- LOGIN VIEW -->
   <section id="login-view" class="login-shell hidden">
-    <div class="login-card">
-      <div class="brand-badge">PORTAL MASTER AKADEMIK AI</div>
-      <h1>Portal Master Akademik AI</h1>
-      <p class="subtitle" style="margin-bottom:8px;font-weight:600;color:var(--primary);">Sistem, Playbook &amp; Nota</p>
-      <p class="subtitle">Log masuk sebagai pentadbir untuk mengurus pembeli atau sebagai pelanggan untuk mengakses bahan anda.</p>
+    <header class="login-top-hero">
+      <span class="brand-badge">EKOSISTEM DIGITAL EKSKLUSIF</span>
+      <h1 class="login-top-title">Portal Master Akademik AI</h1>
+      <p class="login-top-sub">Himpunan Sistem, Playbook Praktikal &amp; Nota Eksklusif — Akses Pantas dalam Satu Platform Terkawal</p>
+      <div class="title-divider"></div>
+    </header>
 
-      <div id="portal-token-notice" class="alert-info hidden">
-        Pautan akses peribadi dikesan. Sila masukkan emel dan kata laluan anda untuk membuka akses.
-      </div>
-
-      <form id="login-form" class="stack-form">
-        <div class="field">
-          <label for="login-email">Emel</label>
-          <input id="login-email" type="email" required placeholder="contoh@emel.com" autocomplete="email" />
-        </div>
-        <div class="field">
-          <label for="login-password">Kata Laluan</label>
-          <div class="password-wrap">
-            <input id="login-password" type="password" required placeholder="Masukkan kata laluan" autocomplete="current-password" />
-            <button type="button" class="icon-btn toggle-pw" data-target="login-password" title="Tunjuk/Sembunyi">👁</button>
+    <div class="login-grid">
+      <aside class="login-showcase">
+        <div class="showcase-head">
+          <div class="mascot-btn" style="cursor:default;">
+            <svg class="mascot-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <circle class="mascot-sparkle" cx="16" cy="22" r="3" fill="#fde68a"/>
+              <circle class="mascot-sparkle" cx="86" cy="20" r="2.5" fill="#fde68a"/>
+              <line x1="50" y1="10" x2="50" y2="20" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="50" cy="8" r="4.5" fill="#fde047"/>
+              <rect x="26" y="20" width="48" height="36" rx="14" fill="#ffffff" stroke="#d4af37" stroke-width="2.5"/>
+              <rect x="33" y="28" width="34" height="20" rx="8" fill="#2e1065"/>
+              <g class="mascot-eyes">
+                <circle cx="42" cy="38" r="3.5" fill="#fde68a"/>
+                <circle cx="58" cy="38" r="3.5" fill="#fde68a"/>
+              </g>
+              <path d="M44 44 Q50 48 56 44" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+              <rect x="30" y="58" width="40" height="28" rx="12" fill="#f3e8ff" stroke="#d4af37" stroke-width="2.5"/>
+              <circle cx="50" cy="72" r="6" fill="#5b21b6" stroke="#d4af37" stroke-width="1.5"/>
+              <g class="mascot-arm">
+                <path d="M72 62 Q86 52 84 40" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="84" cy="38" r="4.5" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+              </g>
+              <path d="M28 64 Q18 70 20 80" fill="none" stroke="#fde68a" stroke-width="5.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h2>Selamat Datang ke Portal Anda</h2>
+            <p>Log masuk dengan emel dan kata laluan yang didaftarkan untuk membuka koleksi bahan yang diberi akses kepada anda.</p>
           </div>
         </div>
-        <div id="login-error" class="alert-error hidden"></div>
-        <button type="submit" class="btn btn-primary btn-full">Log Masuk</button>
-      </form>
+
+        <div class="showcase-pillars">
+          <div class="pillar-card">
+            <div class="pillar-icon">📘</div>
+            <div class="pillar-title">Playbook Digital</div>
+            <div class="pillar-desc">Panduan langkah demi langkah AI, AppSheet, Power BI &amp; Workspace.</div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">⚙️</div>
+            <div class="pillar-title">Sistem Pintar</div>
+            <div class="pillar-desc">Sistem pengurusan kewangan &amp; dokumen perniagaan sedia guna.</div>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">📝</div>
+            <div class="pillar-title">Koleksi Nota</div>
+            <div class="pillar-desc">Rujukan eksklusif MasterAcademiq.ai, TikTok &amp; MasterAzrul.</div>
+          </div>
+        </div>
+
+        <div class="showcase-highlights">
+          <span class="highlight-pill">🔒 Akses Peribadi Terkawal</span>
+          <span class="highlight-pill">⚡ Buka Terus di Mana Sahaja</span>
+          <span class="highlight-pill">✨ Kemas Kini Berterusan</span>
+        </div>
+      </aside>
+
+      <div class="login-card">
+        <h2>Log Masuk Akaun</h2>
+        <p class="subtitle">Masukkan emel dan kata laluan anda untuk meneruskan.</p>
+
+        <div id="portal-token-notice" class="alert-info hidden">
+          Pautan akses peribadi dikesan. Sila masukkan emel dan kata laluan anda untuk membuka akses.
+        </div>
+
+        <form id="login-form" class="stack-form">
+          <div class="field">
+            <label for="login-email">Emel</label>
+            <input id="login-email" type="email" required placeholder="contoh@emel.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="login-password">Kata Laluan</label>
+            <div class="password-wrap">
+              <input id="login-password" type="password" required placeholder="Masukkan kata laluan" autocomplete="current-password" />
+              <button type="button" class="icon-btn toggle-pw" data-target="login-password" title="Tunjuk/Sembunyi">👁</button>
+            </div>
+          </div>
+          <div id="login-error" class="alert-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full">Log Masuk</button>
+        </form>
+      </div>
     </div>
+
+    <footer class="login-footer">
+      Portal Master Akademik AI &bull; Sistem, Playbook &amp; Nota Digital
+    </footer>
   </section>
 
   <!-- APP SHELL -->
