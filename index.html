@@ -588,7 +588,7 @@
 
         <div class="field" style="background:var(--surface-2);padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
           <label for="platform-base-url" style="font-size:0.8rem;">URL Platform Anda (Contoh: URL GitHub Pages / Hosting)</label>
-          <input id="platform-base-url" type="url" placeholder="https://username.github.io/nama-repo/" style="font-size:0.84rem;padding:8px 10px;" />
+          <input id="platform-base-url" type="url" placeholder="https://niagixecommerce-dotcom.github.io/platform-Master-Academiq-AI/" style="font-size:0.84rem;padding:8px 10px;" />
           <small id="file-url-warning" class="hidden" style="color:var(--amber);font-size:0.76rem;">
             Anda sedang membuka fail secara tempatan (<code>file:///</code>). Masukkan URL GitHub Pages / hosting anda di atas supaya link boleh dibuka oleh pelanggan.
           </small>
@@ -678,6 +678,7 @@
     const DB_KEY = 'niagix_platform_db_v1';
     const SESSION_KEY = 'niagix_platform_session_v1';
     const BASE_URL_KEY = 'niagix_platform_base_url_v1';
+    const DEFAULT_PLATFORM_URL = 'https://niagixecommerce-dotcom.github.io/platform-Master-Academiq-AI/';
 
     const CATEGORY_LABELS = {
       playbook: 'Playbook',
@@ -1117,7 +1118,10 @@
     function getEffectiveBaseUrl() {
       const saved = localStorage.getItem(BASE_URL_KEY);
       if (saved) return saved;
-      return window.location.href.split('?')[0];
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        return window.location.href.split('?')[0];
+      }
+      return DEFAULT_PLATFORM_URL;
     }
 
     // ==================== COPY GRANTED LINKS MODAL ====================
