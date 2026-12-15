@@ -1460,18 +1460,78 @@
       badge.textContent = statusText || '☁️ Tersinkron Awan (Phone ↔ PC)';
     }
 
+    function mergeDbs(localDb, cloudDb) {
+      if (!cloudDb || !Array.isArray(cloudDb.users) || !Array.isArray(cloudDb.catalog)) {
+        return { db: localDb, changedCloud: true, changedLocal: false };
+      }
+      if (!localDb || !Array.isArray(localDb.users) || !Array.isArray(localDb.catalog)) {
+        return { db: cloudDb, changedCloud: false, changedLocal: true };
+      }
+
+      const deletedSet = new Set([
+        ...(Array.isArray(localDb.deletedEmails) ? localDb.deletedEmails : []),
+        ...(Array.isArray(cloudDb.deletedEmails) ? cloudDb.deletedEmails : [])
+      ].map((e) => String(e).toLowerCase()));
+
+      const userMap = new Map();
+      const pickNewer = (a, b) => {
+        const ta = new Date(a.updatedAt || a.createdAt || 0).getTime();
+        const tb = new Date(b.updatedAt || b.createdAt || 0).getTime();
+        return tb >= ta ? b : a;
+      };
+
+      for (const u of [...cloudDb.users, ...localDb.users]) {
+        const key = String(u.email || u.id).toLowerCase();
+        if (u.role === 'buyer' && deletedSet.has(key)) continue;
+        if (!userMap.has(key)) {
+          userMap.set(key, u);
+        } else {
+          userMap.set(key, pickNewer(userMap.get(key), u));
+        }
+      }
+
+      const catMap = new Map();
+      for (const c of [...cloudDb.catalog, ...localDb.catalog]) {
+        if (!catMap.has(c.id)) catMap.set(c.id, c);
+      }
+
+      const merged = {
+        users: Array.from(userMap.values()),
+        catalog: Array.from(catMap.values()),
+        deletedEmails: Array.from(deletedSet)
+      };
+
+      const changedCloud = JSON.stringify(merged.users) !== JSON.stringify(cloudDb.users) ||
+        JSON.stringify(merged.catalog) !== JSON.stringify(cloudDb.catalog);
+      const changedLocal = JSON.stringify(merged.users) !== JSON.stringify(localDb.users) ||
+        JSON.stringify(merged.catalog) !== JSON.stringify(localDb.catalog);
+
+      return { db: merged, changedCloud, changedLocal };
+    }
+
     async function pullFromCloud() {
       const endpoint = getCloudEndpoint();
       if (!endpoint) return false;
       try {
         const res = await fetch(endpoint, { cache: 'no-store' });
-        if (!res.ok) return false;
-        const data = await res.json();
-        if (data && Array.isArray(data.users) && Array.isArray(data.catalog)) {
-          localStorage.setItem(DB_KEY, JSON.stringify(data));
-          updateCloudBadge('☁️ Tersinkron Awan (Phone ↔ PC)');
-          return true;
+        if (res.status === 401 || res.status === 403) {
+          updateCloudBadge('🔒 Firebase Disekat (Semak Rules)');
+          return false;
         }
+        if (!res.ok) {
+          updateCloudBadge('⚠️ Ralat Sambungan Awan');
+          return false;
+        }
+        const cloudDb = await res.json();
+        const localDb = await getDb();
+        const { db: merged, changedCloud, changedLocal } = mergeDbs(localDb, cloudDb);
+        localStorage.setItem(DB_KEY, JSON.stringify(merged));
+        if (changedCloud) {
+          await pushToCloud(merged);
+        } else {
+          updateCloudBadge('☁️ Tersinkron Awan (Phone ↔ PC)');
+        }
+        return changedLocal || Boolean(cloudDb);
       } catch {
         updateCloudBadge('⚠️ Ralat Sinkron Awan');
       }
@@ -1488,6 +1548,11 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(db)
         });
+        if (res.status === 401 || res.status === 403) {
+          updateCloudBadge('🔒 Firebase Disekat (Semak Rules)');
+          showToast('Firebase menyekat akses! Sila tukar Rules Firebase kepada true.', 'error');
+          return false;
+        }
         if (!res.ok) throw new Error('Gagal simpan ke awan');
         updateCloudBadge('☁️ Tersinkron Awan (Phone ↔ PC)');
         return true;
@@ -1497,9 +1562,9 @@
       }
     }
 
-    function saveDb(db) {
+    async function saveDb(db) {
       localStorage.setItem(DB_KEY, JSON.stringify(db));
-      pushToCloud(db);
+      return await pushToCloud(db);
     }
 
     function openModal(id) { $(`#${id}`).classList.remove('hidden'); }
@@ -1589,6 +1654,7 @@
         $('#btn-change-pw').classList.remove('hidden');
         $('#buyer-view').classList.add('hidden');
         $('#admin-view').classList.remove('hidden');
+        await pullFromCloud();
         await loadAdminData();
       } else {
         $('#topbar-role-label').textContent = 'Portal Pelanggan';
@@ -1992,7 +2058,10 @@
         if (!confirm(`Adakah anda pasti mahu memadam pembeli "${target.dataset.email}"?`)) return;
         const db = await getDb();
         db.users = db.users.filter((u) => u.id !== target.dataset.id);
-        saveDb(db);
+        if (!Array.isArray(db.deletedEmails)) db.deletedEmails = [];
+        const delEmail = String(target.dataset.email || '').toLowerCase();
+        if (delEmail && !db.deletedEmails.includes(delEmail)) db.deletedEmails.push(delEmail);
+        await saveDb(db);
         showToast('Pembeli berjaya dipadam.');
         await loadAdminData();
         return;
@@ -2267,6 +2336,9 @@
           errEl.classList.remove('hidden');
           return;
         }
+        if (Array.isArray(db.deletedEmails)) {
+          db.deletedEmails = db.deletedEmails.filter((e) => e !== email);
+        }
         db.users.push({
           id: randomId('buyer'),
           role: 'buyer',
@@ -2282,7 +2354,7 @@
         showToast('Pembeli baharu berjaya didaftarkan.');
       }
 
-      saveDb(db);
+      await saveDb(db);
       closeModal('modal-buyer');
       await loadAdminData();
     });
@@ -2402,6 +2474,14 @@
         e.target.value = '';
       }
     });
+
+    setInterval(async () => {
+      if (!state.user || state.user.role !== 'admin') return;
+      const anyModalOpen = [...$$('.modal-backdrop')].some((m) => !m.classList.contains('hidden'));
+      if (anyModalOpen) return;
+      const changed = await pullFromCloud();
+      if (changed) await loadAdminData();
+    }, 20000);
 
     bootstrap();
   </script>
