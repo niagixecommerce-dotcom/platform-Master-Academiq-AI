@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Akses Sistem, Playbook &amp; Nota</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --secondary: #0f766e;
+      --secondary-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 18px 40px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.2s ease-out;
+    }
+    .toast.success { background: #15803d; }
+    .toast.error { background: #b91c1c; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Login */
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at top right, #e0e7ff, #f8fafc 55%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .brand-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .login-card h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .subtitle { margin: 0 0 22px; color: var(--text-muted); font-size: 0.9rem; }
+
+    .login-hint {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .login-hint code { color: var(--text); font-weight: 600; }
+
+    /* Forms */
+    .stack-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+
+    .field input, .field select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus, .field select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .password-wrap { display: flex; gap: 6px; align-items: center; }
+    .password-wrap input { flex: 1; }
+
+    .alert-error {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .alert-info {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn-full { width: 100%; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-secondary:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-2); }
+    .btn-ghost { background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-link { background: none; border: none; color: var(--primary); font-weight: 600; font-size: 0.8rem; cursor: pointer; padding: 2px 6px; }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+    /* Topbar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .logo-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #0f766e);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: 1.1rem;
+    }
+    .topbar-title { font-weight: 700; font-size: 1rem; }
+    .topbar-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-chip { font-size: 0.82rem; font-weight: 600; background: var(--surface-2); padding: 6px 12px; border-radius: 999px; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 24px; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+    .stat-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
+    .stat-value { font-size: 1.75rem; font-weight: 800; margin-top: 4px; }
+
+    /* Tabs */
+    .tabs-bar { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 10px 14px; font-size: 0.92rem; font-weight: 600;
+      color: var(--text-muted); cursor: pointer;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 220px; max-width: 380px; }
+    .search-box input { width: 100%; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.9rem; }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border); background: #fff; border-radius: 999px;
+      padding: 6px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--text-muted);
+    }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Buyer Cards */
+    .buyers-grid { display: grid; gap: 14px; }
+    .buyer-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    }
+    .buyer-main { flex: 1; min-width: 260px; }
+    .buyer-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .buyer-email { font-weight: 700; font-size: 1rem; }
+    .buyer-name { color: var(--text-muted); font-size: 0.88rem; }
+    .status-badge { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .status-active { background: var(--success-soft); color: var(--success); }
+    .status-inactive { background: var(--danger-soft); color: var(--danger); }
+    .buyer-note { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+    .access-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    .tag { font-size: 0.76rem; font-weight: 600; padding: 4px 9px; border-radius: 6px; display: inline-block; }
+    .tag-playbook { background: var(--primary-soft); color: var(--primary); }
+    .tag-sistem { background: var(--secondary-soft); color: var(--secondary); }
+    .tag-nota { background: var(--amber-soft); color: var(--amber); }
+
+    .buyer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Catalog */
+    .catalog-admin-grid, .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .catalog-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .catalog-card h4 { margin: 8px 0 4px; font-size: 1.02rem; }
+    .catalog-card p { margin: 0; font-size: 0.84rem; color: var(--text-muted); }
+    .catalog-url { font-size: 0.78rem; color: var(--primary); word-break: break-all; margin-top: 6px; }
+    .catalog-card-footer { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--surface-2); }
+
+    /* Buyer Portal */
+    .hero-banner {
+      background: linear-gradient(135deg, #312e81, #0f766e);
+      color: #fff; border-radius: 16px; padding: 26px 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .hero-banner h2 { margin: 0 0 6px; }
+    .hero-banner p { margin: 0; opacity: 0.9; font-size: 0.92rem; }
+    .hero-count { background: rgba(255, 255, 255, 0.16); padding: 12px 20px; border-radius: 12px; text-align: center; }
+    .hero-count span { display: block; font-size: 1.7rem; font-weight: 800; }
+    .hero-count small { font-size: 0.78rem; opacity: 0.9; }
+
+    .catalog-groups { display: flex; flex-direction: column; gap: 28px; }
+    .group-title { margin: 0 0 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: grid; place-items: center; padding: 20px; z-index: 100; overflow-y: auto;
+    }
+    .modal-card { width: 100%; max-width: 520px; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-lg); overflow: hidden; }
+    .modal-card.modal-lg { max-width: 740px; }
+    .modal-header { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h3 { margin: 0; font-size: 1.1rem; }
+    .modal-sub { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; max-height: 75vh; overflow-y: auto; }
+    .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Access Selector */
+    .access-selector-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .access-selector-header label { font-size: 0.85rem; font-weight: 600; }
+    .access-groups { display: flex; flex-direction: column; gap: 12px; }
+    .access-group-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-2); }
+    .access-group-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; font-size: 0.86rem; }
+    .access-items-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 8px; background: #fff;
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 0.84rem;
+    }
+    .check-item input { margin-top: 3px; }
+
+    /* Copy Links Modal */
+    .copy-banner {
+      background: var(--primary-soft); border: 1px solid #c7d2fe; border-radius: 10px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.86rem;
+    }
+    .copy-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .granted-links-list { display: flex; flex-direction: column; gap: 10px; }
+    .granted-link-row {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .granted-link-info { flex: 1; min-width: 220px; }
+    .granted-link-title { font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; }
+    .granted-link-url { font-size: 0.8rem; color: var(--primary); word-break: break-all; margin-top: 2px; }
+    .preview-box { display: flex; flex-direction: column; gap: 6px; }
+    .preview-box label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+    .preview-box textarea { font-size: 0.82rem; background: var(--surface-2); }
+
+    .empty-state {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+      padding: 36px 20px; text-align: center; color: var(--text-muted);
+    }
+    .empty-state h3 { margin: 0 0 6px; color: var(--text); }
+
+    @media (max-width: 680px) {
+      .form-row, .stats-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 12px 16px; }
+      .container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell hidden">
+    <div class="login-card">
+      <div class="brand-badge">PORTAL PENAWARAN DIGITAL</div>
+      <h1>Sistem, Playbook &amp; Nota</h1>
+      <p class="subtitle">Log masuk sebagai pentadbir untuk mengurus pembeli atau sebagai pelanggan untuk mengakses bahan anda.</p>
+
+      <div id="portal-token-notice" class="alert-info hidden">
+        Pautan akses peribadi dikesan. Sila masukkan emel dan kata laluan anda untuk membuka akses.
+      </div>
+
+      <form id="login-form" class="stack-form">
+        <div class="field">
+          <label for="login-email">Emel</label>
+          <input id="login-email" type="email" required placeholder="contoh@emel.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Kata Laluan</label>
+          <div class="password-wrap">
+            <input id="login-password" type="password" required placeholder="Masukkan kata laluan" autocomplete="current-password" />
+            <button type="button" class="icon-btn toggle-pw" data-target="login-password" title="Tunjuk/Sembunyi">👁</button>
+          </div>
+        </div>
+        <div id="login-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Log Masuk</button>
+      </form>
+
+      <div class="login-hint">
+        <strong>Akses Pentadbir Lalai:</strong><br />
+        Emel: <code>admin@niagix.com</code> &nbsp;|&nbsp; Kata Laluan: <code>Admin123!</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-mark">N</div>
+        <div>
+          <div class="topbar-title">Platform Akses Digital</div>
+          <div class="topbar-sub" id="topbar-role-label">Portal</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="user-chip" id="topbar-user-email"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-change-pw">Tukar Kata Laluan</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-logout">Log Keluar</button>
+      </div>
+    </header>
+
+    <!-- BUYER PORTAL VIEW -->
+    <main id="buyer-view" class="container hidden">
+      <div class="hero-banner">
+        <div>
+          <h2 id="buyer-welcome">Selamat Datang</h2>
+          <p>Berikut adalah senarai Playbook, Sistem dan Nota yang telah diberi akses kepada akaun anda.</p>
+        </div>
+        <div class="hero-count">
+          <span id="buyer-access-count">0</span>
+          <small>Akses Aktif</small>
+        </div>
+      </div>
+
+      <div id="buyer-empty" class="empty-state hidden">
+        <h3>Tiada Akses Diberikan Lagi</h3>
+        <p>Akaun anda belum mempunyai sebarang akses aktif. Sila hubungi pentadbir untuk pengaktifan.</p>
+      </div>
+
+      <div id="buyer-catalog-groups" class="catalog-groups"></div>
+    </main>
+
+    <!-- ADMIN VIEW -->
+    <main id="admin-view" class="container hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Pembeli</div>
+          <div class="stat-value" id="stat-buyers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pembeli Aktif</div>
+          <div class="stat-value" id="stat-active">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Produk</div>
+          <div class="stat-value" id="stat-catalog">0</div>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="buyers">Pengurusan Pembeli &amp; Salin Link</button>
+        <button type="button" class="tab-btn" data-tab="catalog">Katalog Link (Playbook / Sistem / Nota)</button>
+      </div>
+
+      <!-- TAB: BUYERS -->
+      <section id="tab-buyers" class="tab-panel">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="search" id="buyer-search" placeholder="Cari emel atau nama pembeli..." />
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-db" title="Muat turun sandaran data">Eksport Sandaran</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+              Import Sandaran
+              <input type="file" id="input-import-db" accept=".json" class="hidden" />
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-new-buyer">+ Daftar Pembeli Baru</button>
+          </div>
+        </div>
+
+        <div id="buyers-list" class="buyers-grid"></div>
+        <div id="buyers-empty" class="empty-state hidden">
+          <h3>Belum Ada Pembeli Didaftarkan</h3>
+          <p>Klik <strong>"+ Daftar Pembeli Baru"</strong> untuk mendaftarkan emel pelanggan, tetapkan kata laluan dan pilih akses mereka.</p>
+        </div>
+      </section>
+
+      <!-- TAB: CATALOG -->
+      <section id="tab-catalog" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="filter-pills">
+            <button type="button" class="pill active" data-cat="all">Semua</button>
+            <button type="button" class="pill" data-cat="playbook">Playbook</button>
+            <button type="button" class="pill" data-cat="sistem">Sistem</button>
+            <button type="button" class="pill" data-cat="nota">Nota</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-new-catalog">+ Tambah Link Baru</button>
+        </div>
+        <div id="admin-catalog-list" class="catalog-admin-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: BUYER FORM -->
+  <div id="modal-buyer" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-buyer-title">Daftar Pembeli Baru</h3>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-buyer">✕</button>
+      </div>
+      <form id="buyer-form" class="modal-body">
+        <input type="hidden" id="buyer-id" />
+        <div class="form-row">
+          <div class="field">
+            <label for="buyer-email">Emel Pembeli *</label>
+            <input id="buyer-email" type="email" required placeholder="pelanggan@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="buyer-name">Nama / Rujukan (Pilihan)</label>
+            <input id="buyer-name" type="text" placeholder="Contoh: Ahmad / Syarikat ABC" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="buyer-password">Kata Laluan <span id="buyer-pw-hint">(Minimum 6 aksara)</span></label>
+            <div class="password-wrap">
+              <input id="buyer-password" type="text" placeholder="Masukkan atau jana kata laluan" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-gen-pw">Jana</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="buyer-status">Status Akaun</label>
+            <select id="buyer-status">
+              <option value="true">Aktif (Boleh Log Masuk)</option>
+              <option value="false">Digantung (Sekat Akses)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="buyer-note">Nota Dalaman (Pilihan)</label>
+          <input id="buyer-note" type="text" placeholder="Contoh: Pakej Combo Playbook + Sistem" />
+        </div>
+
+        <div class="access-selector">
+          <div class="access-selector-header">
+            <label>Pilih Akses Yang Diberikan Sahaja *</label>
+            <div>
+              <button type="button" class="btn-link" id="btn-select-all">Pilih Semua</button>
+              <button type="button" class="btn-link" id="btn-clear-all">Kosongkan</button>
+            </div>
+          </div>
+          <div id="buyer-access-checkboxes" class="access-groups"></div>
+        </div>
+
+        <div id="buyer-form-error" class="alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-modal="modal-buyer">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pembeli</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COPY GRANTED LINKS -->
+  <div id="modal-copy-links" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Salin Link Akses Pelanggan</h3>
+          <p class="modal-sub" id="copy-links-buyer-label"></p>
+        </div>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-copy-links">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="copy-banner">
+          <span>Hanya link yang telah <strong>diberi akses</strong> kepada pelanggan ini dipaparkan di bawah.</span>
+          <div class="copy-banner-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-portal-link">Salin Link Platform Pelanggan</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-whatsapp-msg">Salin Mesej Lengkap (WhatsApp)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-copy-all-granted">Salin Link Terus Sahaja</button>
+          </div>
+        </div>
+
+        <div class="field" style="background:var(--surface-2);padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+          <label for="platform-base-url" style="font-size:0.8rem;">URL Platform Anda (Contoh: URL GitHub Pages / Hosting)</label>
+          <input id="platform-base-url" type="url" placeholder="https://username.github.io/nama-repo/" style="font-size:0.84rem;padding:8px 10px;" />
+          <small id="file-url-warning" class="hidden" style="color:var(--amber);font-size:0.76rem;">
+            Anda sedang membuka fail secara tempatan (<code>file:///</code>). Masukkan URL GitHub Pages / hosting anda di atas supaya link boleh dibuka oleh pelanggan.
+          </small>
+        </div>
+
+        <div id="copy-links-empty" class="empty-state hidden">
+          <p>Pembeli ini belum diberi sebarang akses lagi. Sila edit akses pembeli terlebih dahulu.</p>
+        </div>
+
+        <div id="copy-links-list" class="granted-links-list"></div>
+
+        <div id="whatsapp-preview-wrap" class="preview-box hidden">
+          <label>Pratonton Mesej Pelanggan (Hanya Akses Diberi):</label>
+          <textarea id="whatsapp-preview-text" rows="8" readonly></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline close-modal" data-modal="modal-copy-links">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CATALOG FORM -->
+  <div id="modal-catalog" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-catalog-title">Tambah Link Baru</h3>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-catalog">✕</button>
+      </div>
+      <form id="catalog-form" class="modal-body">
+        <input type="hidden" id="cat-id" />
+        <div class="field">
+          <label for="cat-category">Kategori *</label>
+          <select id="cat-category" required>
+            <option value="playbook">Playbook</option>
+            <option value="sistem">Sistem</option>
+            <option value="nota">Nota</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cat-title">Nama Produk / Tajuk *</label>
+          <input id="cat-title" type="text" required placeholder="Contoh: Playbook Automasi" />
+        </div>
+        <div class="field">
+          <label for="cat-url">Pautan (URL) *</label>
+          <input id="cat-url" type="url" required placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="cat-desc">Keterangan Ringkas</label>
+          <input id="cat-desc" type="text" placeholder="Huraian ringkas mengenai produk ini" />
+        </div>
+        <div id="catalog-form-error" class="alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-modal="modal-catalog">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PASSWORD -->
+  <div id="modal-password" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Tukar Kata Laluan</h3>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-password">✕</button>
+      </div>
+      <form id="password-form" class="modal-body">
+        <div class="field">
+          <label for="pw-current">Kata Laluan Semasa</label>
+          <input id="pw-current" type="password" required />
+        </div>
+        <div class="field">
+          <label for="pw-new">Kata Laluan Baharu (Min 6 aksara)</label>
+          <input id="pw-new" type="password" required minlength="6" />
+        </div>
+        <div id="pw-form-error" class="alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-modal="modal-password">Batal</button>
+          <button type="submit" class="btn btn-primary">Kemas Kini</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'niagix_platform_db_v1';
+    const SESSION_KEY = 'niagix_platform_session_v1';
+    const BASE_URL_KEY = 'niagix_platform_base_url_v1';
+
+    const CATEGORY_LABELS = {
+      playbook: 'Playbook',
+      sistem: 'Sistem',
+      nota: 'Nota'
+    };
+
+    const DEFAULT_CATALOG = [
+      { id: 'pb-antigravity', category: 'playbook', title: 'Antigravity Playbook', url: 'https://g2pmtgedola.github.io/antigravity-playbook/', description: 'Panduan lengkap dan strategi penggunaan Antigravity.' },
+      { id: 'pb-appsheet', category: 'playbook', title: 'Kelas AppSheet', url: 'https://niagixecommerce-dotcom.github.io/kelas-appsheet/', description: 'Modul pembelajaran membina aplikasi tanpa kod menggunakan AppSheet.' },
+      { id: 'pb-powerbi', category: 'playbook', title: 'Playbook Microsoft Power BI', url: 'https://niagixecommerce-dotcom.github.io/playbook-microsoft-powerbi/', description: 'Panduan visualisasi data dan papan pemuka interaktif Power BI.' },
+      { id: 'pb-gworkspace', category: 'playbook', title: 'Google Workspace', url: 'https://niagixecommerce-dotcom.github.io/google-workspace/', description: 'Playbook produktiviti dan automasi ekosistem Google Workspace.' },
+      { id: 'pb-gemini', category: 'playbook', title: 'Gemini Notebook', url: 'https://niagixecommerce-dotcom.github.io/gemini-notebook/', description: 'Panduan praktikal menggunakan Gemini & NotebookLM.' },
+      { id: 'sys-surau', category: 'sistem', title: 'Sistem Kewangan Surau & Masjid', url: 'https://niagixecommerce-dotcom.github.io/sistem-kewangan-surau-dan-masjid/', description: 'Sistem pengurusan rekod kewangan, kutipan dan perbelanjaan surau/masjid.' },
+      { id: 'sys-niagix-dok', category: 'sistem', title: 'NIAGIX Dokumen Kewangan', url: 'https://niagixecommerce-dotcom.github.io/NIAGIX-Dokumen-kewangan/', description: 'Sistem penjanaan invois, sebut harga dan dokumen kewangan perniagaan.' },
+      { id: 'sys-niagix', category: 'sistem', title: 'NIAGIX', url: 'https://niagixecommerce-dotcom.github.io/NIAGIX/', description: 'Platform utama ekosistem sistem perniagaan NIAGIX.' },
+      { id: 'nota-masteracademiq', category: 'nota', title: 'MasterAcademiq.ai', url: 'https://g2pmtgedola.github.io/masteracademiq.ai/', description: 'Koleksi nota dan rujukan MasterAcademiq.ai.' },
+      { id: 'nota-rajatiktok', category: 'nota', title: 'Raja TikTok', url: 'https://g2pmtgedola.github.io/raja-tiktok/', description: 'Nota strategi kandungan, pemasaran dan jualan TikTok.' },
+      { id: 'nota-masterazrul', category: 'nota', title: 'Koleksi Nota MasterAzrul', url: 'https://g2pmtgedola.github.io/koleksi-nota-masterazrul/', description: 'Himpunan nota eksklusif dan rujukan MasterAzrul.' }
+    ];
+
+    const state = {
+      user: null,
+      catalogFilter: 'all',
+      buyerSearch: '',
+      activeCopyBuyer: null,
+      activeGrantedItems: [],
+      tokenPayload: null
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = $('#toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    async function copyText(text, successMsg = 'Pautan berjaya disalin!') {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast(successMsg, 'success');
+      } catch {
+        showToast('Gagal menyalin ke papan klip.', 'error');
+      }
+    }
+
+    async function sha256(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback for non-secure contexts
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) {
+        hash = ((hash << 5) - hash) + text.charCodeAt(i);
+        hash |= 0;
+      }
+      return 'fb_' + Math.abs(hash).toString(16);
+    }
+
+    function randomId(prefix) {
+      return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function generatePassword(length = 8) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#';
+      let out = '';
+      for (let i = 0; i < length; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function encodeBase64Url(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+    }
+
+    function decodeBase64Url(str) {
+      try {
+        let b64 = str.replaceAll('-', '+').replaceAll('_', '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        return null;
+      }
+    }
+
+    async function getDb() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch {}
+      }
+      const adminHash = await sha256('Admin123!');
+      const initial = {
+        users: [
+          {
+            id: 'admin-1',
+            role: 'admin',
+            name: 'Pentadbir Utama',
+            email: 'admin@niagix.com',
+            passwordHash: adminHash,
+            active: true,
+            accessIds: [],
+            note: 'Akaun pentadbir lalai',
+            createdAt: new Date().toISOString()
+          }
+        ],
+        catalog: DEFAULT_CATALOG
+      };
+      localStorage.setItem(DB_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    function saveDb(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function openModal(id) { $(`#${id}`).classList.remove('hidden'); }
+    function closeModal(id) { $(`#${id}`).classList.add('hidden'); }
+
+    function resolveTokenItems(parsed, catalog) {
+      const ids = Array.isArray(parsed.a) ? parsed.a : [];
+      const custom = Array.isArray(parsed.c) ? parsed.c : [];
+      const allMap = new Map(catalog.map((item) => [item.id, item]));
+      for (const cItem of custom) {
+        if (cItem && cItem.id) allMap.set(cItem.id, cItem);
+      }
+      if (Array.isArray(parsed.items)) return parsed.items;
+      return ids.map((id) => allMap.get(id)).filter(Boolean);
+    }
+
+    async function bootstrap() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('akses');
+      if (token) {
+        const parsed = decodeBase64Url(token);
+        const tokenEmail = parsed && (parsed.e || parsed.email);
+        const tokenHash = parsed && (parsed.h || parsed.passwordHash);
+        if (tokenEmail && tokenHash) {
+          const db = await getDb();
+          state.tokenPayload = {
+            email: tokenEmail,
+            name: parsed.n || parsed.name || '',
+            passwordHash: tokenHash,
+            items: resolveTokenItems(parsed, db.catalog)
+          };
+          $('#portal-token-notice').classList.remove('hidden');
+          $('#login-email').value = tokenEmail;
+        }
+      }
+
+      const sessionRaw = localStorage.getItem(SESSION_KEY);
+      if (sessionRaw) {
+        try {
+          const sess = JSON.parse(sessionRaw);
+          if (sess.tokenUser) {
+            if (!state.tokenPayload || sess.tokenUser.email.toLowerCase() === state.tokenPayload.email.toLowerCase()) {
+              state.user = sess.tokenUser;
+              await renderApp();
+              return;
+            }
+          } else if (!state.tokenPayload) {
+            const db = await getDb();
+            const found = db.users.find((u) => u.id === sess.userId && u.active);
+            if (found) {
+              state.user = found;
+              await renderApp();
+              return;
+            }
+          }
+        } catch {}
+      }
+      showLogin();
+    }
+
+    function showLogin() {
+      state.user = null;
+      localStorage.removeItem(SESSION_KEY);
+      $('#app-shell').classList.add('hidden');
+      $('#login-view').classList.remove('hidden');
+      $('#login-error').classList.add('hidden');
+    }
+
+    async function renderApp() {
+      $('#login-view').classList.add('hidden');
+      $('#app-shell').classList.remove('hidden');
+      $('#topbar-user-email').textContent = state.user.email;
+
+      if (state.user.role === 'admin') {
+        $('#topbar-role-label').textContent = 'Panel Pentadbir (Admin)';
+        $('#btn-change-pw').classList.remove('hidden');
+        $('#buyer-view').classList.add('hidden');
+        $('#admin-view').classList.remove('hidden');
+        await loadAdminData();
+      } else {
+        $('#topbar-role-label').textContent = 'Portal Pelanggan';
+        $('#btn-change-pw').classList.toggle('hidden', Boolean(state.user.isTokenSession));
+        $('#admin-view').classList.add('hidden');
+        $('#buyer-view').classList.remove('hidden');
+        await loadBuyerPortal();
+      }
+    }
+
+    // ==================== BUYER PORTAL ====================
+    async function loadBuyerPortal() {
+      const db = await getDb();
+      let items = [];
+      if (state.user.isTokenSession && Array.isArray(state.user.items)) {
+        items = state.user.items;
+      } else {
+        const allowed = new Set(state.user.accessIds || []);
+        items = db.catalog.filter((c) => allowed.has(c.id));
+      }
+
+      const displayName = state.user.name ? `${state.user.name} (${state.user.email})` : state.user.email;
+      $('#buyer-welcome').textContent = `Selamat Datang, ${displayName}`;
+      $('#buyer-access-count').textContent = String(items.length);
+
+      const container = $('#buyer-catalog-groups');
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        $('#buyer-empty').classList.remove('hidden');
+        return;
+      }
+      $('#buyer-empty').classList.add('hidden');
+
+      for (const cat of ['playbook', 'sistem', 'nota']) {
+        const groupItems = items.filter((i) => i.category === cat);
+        if (groupItems.length === 0) continue;
+
+        const section = document.createElement('section');
+        section.innerHTML = `
+          <h3 class="group-title">
+            <span class="tag tag-${cat}">${CATEGORY_LABELS[cat]}</span>
+            <span>Koleksi ${CATEGORY_LABELS[cat]} (${groupItems.length})</span>
+          </h3>
+          <div class="catalog-grid">
+            ${groupItems.map((item) => `
+              <article class="catalog-card">
+                <div>
+                  <span class="tag tag-${item.category}">${CATEGORY_LABELS[item.category]}</span>
+                  <h4>${escapeHtml(item.title)}</h4>
+                  <p>${escapeHtml(item.description || 'Akses penuh telah diaktifkan untuk akaun anda.')}</p>
+                </div>
+                <div class="catalog-card-footer">
+                  <a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Buka Akses ↗</a>
+                  <button type="button" class="btn btn-outline btn-sm copy-single-url" data-url="${escapeHtml(item.url)}">Salin Link</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(section);
+      }
+    }
+
+    // ==================== ADMIN DASHBOARD ====================
+    async function loadAdminData() {
+      const db = await getDb();
+      const buyers = db.users.filter((u) => u.role === 'buyer');
+      $('#stat-buyers').textContent = String(buyers.length);
+      $('#stat-active').textContent = String(buyers.filter((b) => b.active).length);
+      $('#stat-catalog').textContent = String(db.catalog.length);
+
+      renderBuyersList(db);
+      renderAdminCatalog(db);
+    }
+
+    function renderBuyersList(db) {
+      const listEl = $('#buyers-list');
+      const emptyEl = $('#buyers-empty');
+      const q = state.buyerSearch.trim().toLowerCase();
+
+      const buyers = db.users
+        .filter((u) => u.role === 'buyer')
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .filter((b) =>
+          b.email.toLowerCase().includes(q) ||
+          (b.name || '').toLowerCase().includes(q) ||
+          (b.note || '').toLowerCase().includes(q)
+        );
+
+      if (buyers.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const catalogMap = new Map(db.catalog.map((c) => [c.id, c]));
+
+      listEl.innerHTML = buyers.map((buyer) => {
+        const grantedItems = (buyer.accessIds || []).map((id) => catalogMap.get(id)).filter(Boolean);
+        const tagsHtml = grantedItems.length > 0
+          ? grantedItems.map((item) => `<span class="tag tag-${item.category}">${escapeHtml(item.title)}</span>`).join('')
+          : '<span class="buyer-note">Tiada akses dipilih lagi</span>';
+
+        return `
+          <div class="buyer-card">
+            <div class="buyer-main">
+              <div class="buyer-head">
+                <span class="buyer-email">${escapeHtml(buyer.email)}</span>
+                ${buyer.name ? `<span class="buyer-name">• ${escapeHtml(buyer.name)}</span>` : ''}
+                <span class="status-badge ${buyer.active ? 'status-active' : 'status-inactive'}">
+                  ${buyer.active ? 'Aktif' : 'Digantung'}
+                </span>
+              </div>
+              ${buyer.note ? `<div class="buyer-note">Nota: ${escapeHtml(buyer.note)}</div>` : ''}
+              <div class="access-tags">${tagsHtml}</div>
+            </div>
+            <div class="buyer-actions">
+              <button type="button" class="btn btn-secondary btn-sm btn-copy-links" data-id="${escapeHtml(buyer.id)}">
+                Salin Link Akses (${grantedItems.length})
+              </button>
+              <button type="button" class="btn btn-outline btn-sm btn-edit-buyer" data-id="${escapeHtml(buyer.id)}">Edit Akses</button>
+              <button type="button" class="btn btn-danger btn-sm btn-delete-buyer" data-id="${escapeHtml(buyer.id)}" data-email="${escapeHtml(buyer.email)}">Padam</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminCatalog(db) {
+      const grid = $('#admin-catalog-list');
+      const items = state.catalogFilter === 'all'
+        ? db.catalog
+        : db.catalog.filter((c) => c.category === state.catalogFilter);
+
+      grid.innerHTML = items.map((item) => `
+        <article class="catalog-card">
+          <div>
+            <span class="tag tag-${item.category}">${CATEGORY_LABELS[item.category]}</span>
+            <h4>${escapeHtml(item.title)}</h4>
+            <p>${escapeHtml(item.description || '')}</p>
+            <div class="catalog-url">${escapeHtml(item.url)}</div>
+          </div>
+          <div class="catalog-card-footer">
+            <button type="button" class="btn btn-outline btn-sm copy-single-url" data-url="${escapeHtml(item.url)}">Salin Link</button>
+            <a class="btn btn-ghost btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Buka ↗</a>
+            <button type="button" class="btn btn-ghost btn-sm btn-edit-catalog" data-id="${escapeHtml(item.id)}">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm btn-delete-catalog" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title)}">Padam</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== BUYER MODAL ====================
+    function renderAccessCheckboxes(catalog, selectedIds = []) {
+      const selected = new Set(selectedIds);
+      const container = $('#buyer-access-checkboxes');
+      container.innerHTML = ['playbook', 'sistem', 'nota'].map((cat) => {
+        const items = catalog.filter((c) => c.category === cat);
+        if (items.length === 0) return '';
+        return `
+          <div class="access-group-box">
+            <div class="access-group-head">
+              <span>${CATEGORY_LABELS[cat]} (${items.length})</span>
+              <button type="button" class="btn-link btn-toggle-cat" data-cat="${cat}">Pilih Semua ${CATEGORY_LABELS[cat]}</button>
+            </div>
+            <div class="access-items-list">
+              ${items.map((item) => `
+                <label class="check-item">
+                  <input type="checkbox" name="accessIds" value="${escapeHtml(item.id)}" data-cat="${cat}" ${selected.has(item.id) ? 'checked' : ''} />
+                  <span>${escapeHtml(item.title)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openBuyerModal(buyer = null) {
+      const db = await getDb();
+      $('#buyer-form-error').classList.add('hidden');
+      if (buyer) {
+        $('#modal-buyer-title').textContent = 'Edit Akses & Maklumat Pembeli';
+        $('#buyer-id').value = buyer.id;
+        $('#buyer-email').value = buyer.email;
+        $('#buyer-name').value = buyer.name || '';
+        $('#buyer-password').value = buyer.plainPassword || '';
+        $('#buyer-password').required = false;
+        $('#buyer-pw-hint').textContent = '(Biarkan kosong jika tidak tukar)';
+        $('#buyer-status').value = buyer.active ? 'true' : 'false';
+        $('#buyer-note').value = buyer.note || '';
+        renderAccessCheckboxes(db.catalog, buyer.accessIds || []);
+      } else {
+        $('#modal-buyer-title').textContent = 'Daftar Pembeli Baru';
+        $('#buyer-id').value = '';
+        $('#buyer-email').value = '';
+        $('#buyer-name').value = '';
+        $('#buyer-password').value = generatePassword(8);
+        $('#buyer-password').required = true;
+        $('#buyer-pw-hint').textContent = '(Minimum 6 aksara)';
+        $('#buyer-status').value = 'true';
+        $('#buyer-note').value = '';
+        renderAccessCheckboxes(db.catalog, []);
+      }
+      openModal('modal-buyer');
+    }
+
+    function getEffectiveBaseUrl() {
+      const saved = localStorage.getItem(BASE_URL_KEY);
+      if (saved) return saved;
+      return window.location.href.split('?')[0];
+    }
+
+    // ==================== COPY GRANTED LINKS MODAL ====================
+    async function openCopyLinksModal(buyerId) {
+      const db = await getDb();
+      const buyer = db.users.find((u) => u.id === buyerId && u.role === 'buyer');
+      if (!buyer) return;
+
+      const allowedSet = new Set(buyer.accessIds || []);
+      const items = db.catalog.filter((c) => allowedSet.has(c.id));
+
+      state.activeCopyBuyer = buyer;
+      state.activeGrantedItems = items;
+
+      const label = buyer.name ? `${buyer.name} (${buyer.email})` : buyer.email;
+      $('#copy-links-buyer-label').textContent = `Pelanggan: ${label}`;
+
+      const baseInput = $('#platform-base-url');
+      const currentBase = getEffectiveBaseUrl();
+      baseInput.value = currentBase;
+      $('#file-url-warning').classList.toggle('hidden', !currentBase.startsWith('file://'));
+
+      const listEl = $('#copy-links-list');
+      const emptyEl = $('#copy-links-empty');
+      const previewWrap = $('#whatsapp-preview-wrap');
+
+      if (items.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        previewWrap.classList.add('hidden');
+        $('#btn-copy-all-granted').disabled = true;
+        $('#btn-copy-portal-link').disabled = true;
+        $('#btn-copy-whatsapp-msg').disabled = true;
+      } else {
+        emptyEl.classList.add('hidden');
+        $('#btn-copy-all-granted').disabled = false;
+        $('#btn-copy-portal-link').disabled = false;
+        $('#btn-copy-whatsapp-msg').disabled = false;
+
+        listEl.innerHTML = items.map((item) => `
+          <div class="granted-link-row">
+            <div class="granted-link-info">
+              <div class="granted-link-title">
+                <span class="tag tag-${item.category}">${CATEGORY_LABELS[item.category]}</span>
+                <span>${escapeHtml(item.title)}</span>
+              </div>
+              <div class="granted-link-url">${escapeHtml(item.url)}</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm copy-single-url" data-url="${escapeHtml(item.url)}">Salin Link</button>
+          </div>
+        `).join('');
+
+        previewWrap.classList.remove('hidden');
+        $('#whatsapp-preview-text').value = buildCustomerMessage(buyer, items);
+      }
+
+      openModal('modal-copy-links');
+    }
+
+    function buildPersonalPortalLink(buyer, items) {
+      const base = ($('#platform-base-url')?.value || '').trim() || getEffectiveBaseUrl();
+      const defaultIds = new Set(DEFAULT_CATALOG.map((c) => c.id));
+      const customItems = items.filter((i) => !defaultIds.has(i.id));
+      const payload = {
+        e: buyer.email,
+        h: buyer.passwordHash.slice(0, 16),
+        a: items.map((i) => i.id)
+      };
+      if (buyer.name) payload.n = buyer.name;
+      if (customItems.length > 0) payload.c = customItems;
+      return `${base}?akses=${encodeBase64Url(payload)}`;
+    }
+
+    function buildGrantedLinksText(items) {
+      const lines = [];
+      for (const cat of ['playbook', 'sistem', 'nota']) {
+        const group = items.filter((i) => i.category === cat);
+        if (group.length === 0) continue;
+        lines.push(`[${CATEGORY_LABELS[cat].toUpperCase()}]`);
+        for (const item of group) {
+          lines.push(`- ${item.title}: ${item.url}`);
+        }
+        lines.push('');
+      }
+      return lines.join('\n').trim();
+    }
+
+    function buildGrantedTitlesText(items) {
+      const lines = [];
+      for (const cat of ['playbook', 'sistem', 'nota']) {
+        const group = items.filter((i) => i.category === cat);
+        if (group.length === 0) continue;
+        lines.push(`[${CATEGORY_LABELS[cat].toUpperCase()}]`);
+        for (const item of group) {
+          lines.push(`- ${item.title}`);
+        }
+      }
+      return lines.join('\n').trim();
+    }
+
+    function buildCustomerMessage(buyer, items) {
+      const portalLink = buildPersonalPortalLink(buyer, items);
+      const pwLine = buyer.plainPassword
+        ? `Kata Laluan: ${buyer.plainPassword}`
+        : `Kata Laluan: (seperti yang telah ditetapkan)`;
+
+      return [
+        `Assalamualaikum / Salam Sejahtera${buyer.name ? ' ' + buyer.name : ''},`,
+        ``,
+        `Berikut adalah akses platform anda yang telah diaktifkan:`,
+        ``,
+        `Link Platform: ${portalLink}`,
+        `Emel: ${buyer.email}`,
+        pwLine,
+        ``,
+        `Akses Yang Diberikan:`,
+        buildGrantedTitlesText(items),
+        ``,
+        `Sila log masuk menggunakan emel dan kata laluan di atas untuk mengakses bahan anda. Terima kasih!`
+      ].join('\n');
+    }
+
+    // ==================== EVENTS ====================
+    document.addEventListener('click', async (e) => {
+      const target = e.target;
+
+      if (target.classList.contains('toggle-pw')) {
+        const input = $(`#${target.dataset.target}`);
+        input.type = input.type === 'password' ? 'text' : 'password';
+        return;
+      }
+
+      if (target.classList.contains('close-modal')) {
+        closeModal(target.dataset.modal);
+        return;
+      }
+      if (target.classList.contains('modal-backdrop')) {
+        target.classList.add('hidden');
+        return;
+      }
+
+      if (target.classList.contains('copy-single-url')) {
+        await copyText(target.dataset.url, 'Pautan berjaya disalin!');
+        return;
+      }
+
+      if (target.classList.contains('tab-btn')) {
+        $$('.tab-btn').forEach((b) => b.classList.remove('active'));
+        target.classList.add('active');
+        const tab = target.dataset.tab;
+        $('#tab-buyers').classList.toggle('hidden', tab !== 'buyers');
+        $('#tab-catalog').classList.toggle('hidden', tab !== 'catalog');
+        return;
+      }
+
+      if (target.classList.contains('pill')) {
+        $$('.pill').forEach((p) => p.classList.remove('active'));
+        target.classList.add('active');
+        state.catalogFilter = target.dataset.cat;
+        const db = await getDb();
+        renderAdminCatalog(db);
+        return;
+      }
+
+      if (target.classList.contains('btn-copy-links')) {
+        await openCopyLinksModal(target.dataset.id);
+        return;
+      }
+
+      if (target.classList.contains('btn-edit-buyer')) {
+        const db = await getDb();
+        const buyer = db.users.find((u) => u.id === target.dataset.id);
+        if (buyer) await openBuyerModal(buyer);
+        return;
+      }
+
+      if (target.classList.contains('btn-delete-buyer')) {
+        if (!confirm(`Adakah anda pasti mahu memadam pembeli "${target.dataset.email}"?`)) return;
+        const db = await getDb();
+        db.users = db.users.filter((u) => u.id !== target.dataset.id);
+        saveDb(db);
+        showToast('Pembeli berjaya dipadam.');
+        await loadAdminData();
+        return;
+      }
+
+      if (target.classList.contains('btn-toggle-cat')) {
+        const cat = target.dataset.cat;
+        const boxes = $$(`input[name="accessIds"][data-cat="${cat}"]`);
+        const allChecked = [...boxes].every((b) => b.checked);
+        boxes.forEach((b) => (b.checked = !allChecked));
+        return;
+      }
+
+      if (target.classList.contains('btn-edit-catalog')) {
+        const db = await getDb();
+        const item = db.catalog.find((c) => c.id === target.dataset.id);
+        if (!item) return;
+        $('#modal-catalog-title').textContent = 'Edit Produk / Link';
+        $('#cat-id').value = item.id;
+        $('#cat-category').value = item.category;
+        $('#cat-title').value = item.title;
+        $('#cat-url').value = item.url;
+        $('#cat-desc').value = item.description || '';
+        $('#catalog-form-error').classList.add('hidden');
+        openModal('modal-catalog');
+        return;
+      }
+
+      if (target.classList.contains('btn-delete-catalog')) {
+        if (!confirm(`Padam "${target.dataset.title}" daripada katalog?`)) return;
+        const db = await getDb();
+        db.catalog = db.catalog.filter((c) => c.id !== target.dataset.id);
+        for (const u of db.users) {
+          if (Array.isArray(u.accessIds)) {
+            u.accessIds = u.accessIds.filter((id) => id !== target.dataset.id);
+          }
+        }
+        saveDb(db);
+        showToast('Produk berjaya dipadam.');
+        await loadAdminData();
+      }
+    });
+
+    $('#login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('#login-error');
+      errEl.classList.add('hidden');
+
+      const email = $('#login-email').value.trim().toLowerCase();
+      const password = $('#login-password').value;
+      const pwHash = await sha256(password);
+
+      // Check token payload first if present
+      if (state.tokenPayload && state.tokenPayload.email.toLowerCase() === email) {
+        const expected = state.tokenPayload.passwordHash;
+        if (pwHash === expected || pwHash.startsWith(expected)) {
+          const tokenUser = {
+            id: 'token-buyer',
+            role: 'buyer',
+            email: state.tokenPayload.email,
+            name: state.tokenPayload.name || '',
+            items: state.tokenPayload.items || [],
+            isTokenSession: true
+          };
+          state.user = tokenUser;
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ tokenUser }));
+          $('#login-form').reset();
+          await renderApp();
+          return;
+        }
+      }
+
+      const db = await getDb();
+      const user = db.users.find((u) => u.email.toLowerCase() === email && u.passwordHash === pwHash);
+      if (!user) {
+        errEl.textContent = 'Emel atau kata laluan tidak sah.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!user.active) {
+        errEl.textContent = 'Akaun anda telah digantung. Sila hubungi pentadbir.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      state.user = user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: user.id }));
+      $('#login-form').reset();
+      await renderApp();
+    });
+
+    $('#btn-logout').addEventListener('click', () => {
+      showLogin();
+    });
+
+    $('#btn-change-pw').addEventListener('click', () => {
+      $('#password-form').reset();
+      $('#pw-form-error').classList.add('hidden');
+      openModal('modal-password');
+    });
+
+    $('#password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('#pw-form-error');
+      errEl.classList.add('hidden');
+
+      const currentPw = $('#pw-current').value;
+      const newPw = $('#pw-new').value;
+      const currentHash = await sha256(currentPw);
+
+      const db = await getDb();
+      const user = db.users.find((u) => u.id === state.user.id);
+      if (!user || user.passwordHash !== currentHash) {
+        errEl.textContent = 'Kata laluan semasa tidak tepat.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (newPw.length < 6) {
+        errEl.textContent = 'Kata laluan baharu mestilah sekurang-kurangnya 6 aksara.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      user.passwordHash = await sha256(newPw);
+      if (user.role === 'buyer') user.plainPassword = newPw;
+      saveDb(db);
+      state.user = user;
+      closeModal('modal-password');
+      showToast('Kata laluan berjaya dikemas kini.');
+    });
+
+    $('#buyer-search').addEventListener('input', async (e) => {
+      state.buyerSearch = e.target.value;
+      const db = await getDb();
+      renderBuyersList(db);
+    });
+
+    $('#btn-new-buyer').addEventListener('click', () => openBuyerModal(null));
+    $('#btn-gen-pw').addEventListener('click', () => {
+      $('#buyer-password').value = generatePassword(8);
+    });
+    $('#btn-select-all').addEventListener('click', () => {
+      $$('input[name="accessIds"]').forEach((b) => (b.checked = true));
+    });
+    $('#btn-clear-all').addEventListener('click', () => {
+      $$('input[name="accessIds"]').forEach((b) => (b.checked = false));
+    });
+
+    $('#buyer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('#buyer-form-error');
+      errEl.classList.add('hidden');
+
+      const id = $('#buyer-id').value;
+      const email = $('#buyer-email').value.trim().toLowerCase();
+      const name = $('#buyer-name').value.trim();
+      const password = $('#buyer-password').value;
+      const active = $('#buyer-status').value === 'true';
+      const note = $('#buyer-note').value.trim();
+      const accessIds = [...$$('input[name="accessIds"]:checked')].map((el) => el.value);
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = 'Format emel tidak sah.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const db = await getDb();
+      if (db.users.some((u) => u.id !== id && u.email.toLowerCase() === email)) {
+        errEl.textContent = 'Emel ini sudah didaftarkan.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (id) {
+        const buyer = db.users.find((u) => u.id === id);
+        if (!buyer) return;
+        if (password && password.length < 6) {
+          errEl.textContent = 'Kata laluan mestilah sekurang-kurangnya 6 aksara.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        buyer.email = email;
+        buyer.name = name;
+        buyer.active = active;
+        buyer.note = note;
+        buyer.accessIds = accessIds;
+        if (password) {
+          buyer.passwordHash = await sha256(password);
+          buyer.plainPassword = password;
+        }
+        buyer.updatedAt = new Date().toISOString();
+        showToast('Maklumat pembeli dikemas kini.');
+      } else {
+        if (password.length < 6) {
+          errEl.textContent = 'Kata laluan mestilah sekurang-kurangnya 6 aksara.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        db.users.push({
+          id: randomId('buyer'),
+          role: 'buyer',
+          email,
+          name,
+          passwordHash: await sha256(password),
+          plainPassword: password,
+          active,
+          accessIds,
+          note,
+          createdAt: new Date().toISOString()
+        });
+        showToast('Pembeli baharu berjaya didaftarkan.');
+      }
+
+      saveDb(db);
+      closeModal('modal-buyer');
+      await loadAdminData();
+    });
+
+    $('#btn-copy-all-granted').addEventListener('click', async () => {
+      if (!state.activeGrantedItems.length) return;
+      await copyText(buildGrantedLinksText(state.activeGrantedItems), 'Semua link yang diberi akses berjaya disalin!');
+    });
+
+    $('#btn-copy-portal-link').addEventListener('click', async () => {
+      if (!state.activeCopyBuyer || !state.activeGrantedItems.length) return;
+      const link = buildPersonalPortalLink(state.activeCopyBuyer, state.activeGrantedItems);
+      await copyText(link, 'Link portal peribadi pelanggan berjaya disalin!');
+    });
+
+    $('#platform-base-url').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (val) {
+        localStorage.setItem(BASE_URL_KEY, val);
+      } else {
+        localStorage.removeItem(BASE_URL_KEY);
+      }
+      $('#file-url-warning').classList.toggle('hidden', !val.startsWith('file://'));
+      if (state.activeCopyBuyer && state.activeGrantedItems.length) {
+        $('#whatsapp-preview-text').value = buildCustomerMessage(state.activeCopyBuyer, state.activeGrantedItems);
+      }
+    });
+
+    $('#btn-copy-whatsapp-msg').addEventListener('click', async () => {
+      if (!state.activeCopyBuyer || !state.activeGrantedItems.length) return;
+      await copyText(buildCustomerMessage(state.activeCopyBuyer, state.activeGrantedItems), 'Mesej lengkap pelanggan berjaya disalin!');
+    });
+
+    $('#btn-new-catalog').addEventListener('click', () => {
+      $('#modal-catalog-title').textContent = 'Tambah Link Baru';
+      $('#cat-id').value = '';
+      $('#catalog-form').reset();
+      $('#catalog-form-error').classList.add('hidden');
+      openModal('modal-catalog');
+    });
+
+    $('#catalog-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = $('#catalog-form-error');
+      errEl.classList.add('hidden');
+
+      const id = $('#cat-id').value;
+      const category = $('#cat-category').value;
+      const title = $('#cat-title').value.trim();
+      const url = $('#cat-url').value.trim();
+      const description = $('#cat-desc').value.trim();
+
+      try {
+        new URL(url);
+      } catch {
+        errEl.textContent = 'URL tidak sah. Pastikan bermula dengan https://';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const db = await getDb();
+      if (id) {
+        const item = db.catalog.find((c) => c.id === id);
+        if (item) {
+          item.category = category;
+          item.title = title;
+          item.url = url;
+          item.description = description;
+        }
+        showToast('Produk berjaya dikemas kini.');
+      } else {
+        db.catalog.push({
+          id: randomId(category),
+          category,
+          title,
+          url,
+          description
+        });
+        showToast('Produk baharu berjaya ditambah.');
+      }
+
+      saveDb(db);
+      closeModal('modal-catalog');
+      await loadAdminData();
+    });
+
+    $('#btn-export-db').addEventListener('click', async () => {
+      const db = await getDb();
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sandaran-platform-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Fail sandaran berjaya dimuat turun.');
+    });
+
+    $('#input-import-db').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.users) || !Array.isArray(parsed.catalog)) {
+          throw new Error('Format fail tidak sah.');
+        }
+        saveDb(parsed);
+        showToast('Data sandaran berjaya diimport!');
+        await loadAdminData();
+      } catch (err) {
+        showToast(err.message || 'Gagal mengimport fail.', 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    bootstrap();
+  </script>
+</body>
+</html>

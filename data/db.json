@@ -1,0 +1,96 @@
+{
+  "sessionSecret": "ad24497d4cf467fc824935a527e3e8093f876a3172fcabc62d6459f8047959af",
+  "users": [
+    {
+      "id": "admin-1",
+      "role": "admin",
+      "name": "Pentadbir Utama",
+      "email": "admin@niagix.com",
+      "passwordSalt": "f24999e2173b2ba98e68ed6f80fa919d",
+      "passwordHash": "8f7c48b6649a3fee28dae07aa42ea95119369cb5d92a1fc7c8597419eb408613c23e7d17054be31bfb47fea442f6694e96c45d4073df9a758ff72e0babaefd56",
+      "active": true,
+      "accessIds": [],
+      "note": "Akaun pentadbir lalai",
+      "createdAt": "2026-12-15T05:21:51.114Z"
+    }
+  ],
+  "catalog": [
+    {
+      "id": "pb-antigravity",
+      "category": "playbook",
+      "title": "Antigravity Playbook",
+      "url": "https://g2pmtgedola.github.io/antigravity-playbook/",
+      "description": "Panduan lengkap dan strategi penggunaan Antigravity."
+    },
+    {
+      "id": "pb-appsheet",
+      "category": "playbook",
+      "title": "Kelas AppSheet",
+      "url": "https://niagixecommerce-dotcom.github.io/kelas-appsheet/",
+      "description": "Modul pembelajaran membina aplikasi tanpa kod menggunakan AppSheet."
+    },
+    {
+      "id": "pb-powerbi",
+      "category": "playbook",
+      "title": "Playbook Microsoft Power BI",
+      "url": "https://niagixecommerce-dotcom.github.io/playbook-microsoft-powerbi/",
+      "description": "Panduan visualisasi data dan papan pemuka interaktif Power BI."
+    },
+    {
+      "id": "pb-gworkspace",
+      "category": "playbook",
+      "title": "Google Workspace",
+      "url": "https://niagixecommerce-dotcom.github.io/google-workspace/",
+      "description": "Playbook produktiviti dan automasi ekosistem Google Workspace."
+    },
+    {
+      "id": "pb-gemini",
+      "category": "playbook",
+      "title": "Gemini Notebook",
+      "url": "https://niagixecommerce-dotcom.github.io/gemini-notebook/",
+      "description": "Panduan praktikal menggunakan Gemini & NotebookLM."
+    },
+    {
+      "id": "sys-surau",
+      "category": "sistem",
+      "title": "Sistem Kewangan Surau & Masjid",
+      "url": "https://niagixecommerce-dotcom.github.io/sistem-kewangan-surau-dan-masjid/",
+      "description": "Sistem pengurusan rekod kewangan, kutipan dan perbelanjaan surau/masjid."
+    },
+    {
+      "id": "sys-niagix-dok",
+      "category": "sistem",
+      "title": "NIAGIX Dokumen Kewangan",
+      "url": "https://niagixecommerce-dotcom.github.io/NIAGIX-Dokumen-kewangan/",
+      "description": "Sistem penjanaan invois, sebut harga dan dokumen kewangan perniagaan."
+    },
+    {
+      "id": "sys-niagix",
+      "category": "sistem",
+      "title": "NIAGIX",
+      "url": "https://niagixecommerce-dotcom.github.io/NIAGIX/",
+      "description": "Platform utama ekosistem sistem perniagaan NIAGIX."
+    },
+    {
+      "id": "nota-masteracademiq",
+      "category": "nota",
+      "title": "MasterAcademiq.ai",
+      "url": "https://g2pmtgedola.github.io/masteracademiq.ai/",
+      "description": "Koleksi nota dan rujukan MasterAcademiq.ai."
+    },
+    {
+      "id": "nota-rajatiktok",
+      "category": "nota",
+      "title": "Raja TikTok",
+      "url": "https://g2pmtgedola.github.io/raja-tiktok/",
+      "description": "Nota strategi kandungan, pemasaran dan jualan TikTok."
+    },
+    {
+      "id": "nota-masterazrul",
+      "category": "nota",
+      "title": "Koleksi Nota MasterAzrul",
+      "url": "https://g2pmtgedola.github.io/koleksi-nota-masterazrul/",
+      "description": "Himpunan nota eksklusif dan rujukan MasterAzrul."
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Akses Sistem, Playbook & Nota</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell hidden">
+    <div class="login-card">
+      <div class="brand-badge">PORTAL PENAWARAN DIGITAL</div>
+      <h1>Sistem, Playbook &amp; Nota</h1>
+      <p class="subtitle">Log masuk sebagai pentadbir untuk mengurus pembeli atau sebagai pelanggan untuk mengakses bahan anda.</p>
+
+      <form id="login-form" class="stack-form">
+        <div class="field">
+          <label for="login-email">Emel</label>
+          <input id="login-email" type="email" required placeholder="contoh@emel.com" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="login-password">Kata Laluan</label>
+          <div class="password-wrap">
+            <input id="login-password" type="password" required placeholder="Masukkan kata laluan" autocomplete="current-password" />
+            <button type="button" class="icon-btn toggle-pw" data-target="login-password" title="Tunjuk/Sembunyi">👁</button>
+          </div>
+        </div>
+        <div id="login-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">Log Masuk</button>
+      </form>
+
+      <div class="login-hint">
+        <strong>Akses Pentadbir Lalai:</strong><br />
+        Emel: <code>admin@niagix.com</code> &nbsp;|&nbsp; Kata Laluan: <code>Admin123!</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-mark">N</div>
+        <div>
+          <div class="topbar-title">Platform Akses Digital</div>
+          <div class="topbar-sub" id="topbar-role-label">Portal</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="user-chip" id="topbar-user-email"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-change-pw">Tukar Kata Laluan</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-logout">Log Keluar</button>
+      </div>
+    </header>
+
+    <!-- BUYER PORTAL VIEW -->
+    <main id="buyer-view" class="container hidden">
+      <div class="hero-banner">
+        <div>
+          <h2 id="buyer-welcome">Selamat Datang</h2>
+          <p>Berikut adalah senarai Playbook, Sistem dan Nota yang telah diberi akses kepada akaun anda.</p>
+        </div>
+        <div class="hero-count">
+          <span id="buyer-access-count">0</span>
+          <small>Akses Aktif</small>
+        </div>
+      </div>
+
+      <div id="buyer-empty" class="empty-state hidden">
+        <h3>Tiada Akses Diberikan Lagi</h3>
+        <p>Akaun anda belum mempunyai sebarang akses aktif. Sila hubungi pentadbir untuk pengaktifan.</p>
+      </div>
+
+      <div id="buyer-catalog-groups" class="catalog-groups"></div>
+    </main>
+
+    <!-- ADMIN VIEW -->
+    <main id="admin-view" class="container hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Pembeli</div>
+          <div class="stat-value" id="stat-buyers">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pembeli Aktif</div>
+          <div class="stat-value" id="stat-active">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Jumlah Produk</div>
+          <div class="stat-value" id="stat-catalog">0</div>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="buyers">Pengurusan Pembeli &amp; Salin Link</button>
+        <button type="button" class="tab-btn" data-tab="catalog">Katalog Link (Playbook / Sistem / Nota)</button>
+      </div>
+
+      <!-- TAB: BUYERS -->
+      <section id="tab-buyers" class="tab-panel">
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="search" id="buyer-search" placeholder="Cari emel atau nama pembeli..." />
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-new-buyer">+ Daftar Pembeli Baru</button>
+        </div>
+
+        <div id="buyers-list" class="buyers-grid"></div>
+        <div id="buyers-empty" class="empty-state hidden">
+          <h3>Belum Ada Pembeli Didaftarkan</h3>
+          <p>Klik <strong>"+ Daftar Pembeli Baru"</strong> untuk mendaftarkan emel pelanggan, tetapkan kata laluan dan pilih akses mereka.</p>
+        </div>
+      </section>
+
+      <!-- TAB: CATALOG -->
+      <section id="tab-catalog" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="filter-pills">
+            <button type="button" class="pill active" data-cat="all">Semua</button>
+            <button type="button" class="pill" data-cat="playbook">Playbook</button>
+            <button type="button" class="pill" data-cat="sistem">Sistem</button>
+            <button type="button" class="pill" data-cat="nota">Nota</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-new-catalog">+ Tambah Link Baru</button>
+        </div>
+        <div id="admin-catalog-list" class="catalog-admin-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: BUYER FORM -->
+  <div id="modal-buyer" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-buyer-title">Daftar Pembeli Baru</h3>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-buyer">✕</button>
+      </div>
+      <form id="buyer-form" class="modal-body">
+        <input type="hidden" id="buyer-id" />
+        <div class="form-row">
+          <div class="field">
+            <label for="buyer-email">Emel Pembeli *</label>
+            <input id="buyer-email" type="email" required placeholder="pelanggan@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="buyer-name">Nama / Rujukan (Pilihan)</label>
+            <input id="buyer-name" type="text" placeholder="Contoh: Ahmad / Syarikat ABC" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="buyer-password">Kata Laluan <span id="buyer-pw-hint">(Minimum 6 aksara)</span></label>
+            <div class="password-wrap">
+              <input id="buyer-password" type="text" placeholder="Masukkan atau jana kata laluan" />
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-gen-pw">Jana</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="buyer-status">Status Akaun</label>
+            <select id="buyer-status">
+              <option value="true">Aktif (Boleh Log Masuk)</option>
+              <option value="false">Digantung (Sekat Akses)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="buyer-note">Nota Dalaman (Pilihan)</label>
+          <input id="buyer-note" type="text" placeholder="Contoh: Pakej Combo Playbook + Sistem" />
+        </div>
+
+        <div class="access-selector">
+          <div class="access-selector-header">
+            <label>Pilih Akses Yang Diberikan Sahaja *</label>
+            <div class="quick-select-actions">
+              <button type="button" class="btn-link" id="btn-select-all">Pilih Semua</button>
+              <button type="button" class="btn-link" id="btn-clear-all">Kosongkan</button>
+            </div>
+          </div>
+          <div id="buyer-access-checkboxes" class="access-groups"></div>
+        </div>
+
+        <div id="buyer-form-error" class="alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-modal="modal-buyer">Batal</button>
+          <button type="submit" class="btn btn-primary" id="buyer-save-btn">Simpan Pembeli</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COPY GRANTED LINKS -->
+  <div id="modal-copy-links" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Salin Link Akses Pelanggan</h3>
+          <p class="modal-sub" id="copy-links-buyer-label"></p>
+        </div>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-copy-links">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="copy-banner">
+          <span>Hanya link yang telah <strong>diberi akses</strong> kepada pelanggan ini dipaparkan di bawah.</span>
+          <div class="copy-banner-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-copy-all-granted">Salin Semua Link Diberi Akses</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-whatsapp-msg">Salin Mesej Lengkap (WhatsApp)</button>
+          </div>
+        </div>
+
+        <div id="copy-links-empty" class="empty-state hidden">
+          <p>Pembeli ini belum diberi sebarang akses lagi. Sila edit akses pembeli terlebih dahulu.</p>
+        </div>
+
+        <div id="copy-links-list" class="granted-links-list"></div>
+
+        <div id="whatsapp-preview-wrap" class="preview-box hidden">
+          <label>Pratonton Mesej Pelanggan (Hanya Akses Diberi):</label>
+          <textarea id="whatsapp-preview-text" rows="7" readonly></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline close-modal" data-modal="modal-copy-links">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CATALOG FORM -->
+  <div id="modal-catalog" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-catalog-title">Tambah Link Baru</h3>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-catalog">✕</button>
+      </div>
+      <form id="catalog-form" class="modal-body">
+        <input type="hidden" id="cat-id" />
+        <div class="field">
+          <label for="cat-category">Kategori *</label>
+          <select id="cat-category" required>
+            <option value="playbook">Playbook</option>
+            <option value="sistem">Sistem</option>
+            <option value="nota">Nota</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cat-title">Nama Produk / Tajuk *</label>
+          <input id="cat-title" type="text" required placeholder="Contoh: Playbook Automasi" />
+        </div>
+        <div class="field">
+          <label for="cat-url">Pautan (URL) *</label>
+          <input id="cat-url" type="url" required placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="cat-desc">Keterangan Ringkas</label>
+          <input id="cat-desc" type="text" placeholder="Huraian ringkas mengenai produk ini" />
+        </div>
+        <div id="catalog-form-error" class="alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-modal="modal-catalog">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Produk</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PASSWORD -->
+  <div id="modal-password" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Tukar Kata Laluan</h3>
+        <button type="button" class="icon-btn close-modal" data-modal="modal-password">✕</button>
+      </div>
+      <form id="password-form" class="modal-body">
+        <div class="field">
+          <label for="pw-current">Kata Laluan Semasa</label>
+          <input id="pw-current" type="password" required />
+        </div>
+        <div class="field">
+          <label for="pw-new">Kata Laluan Baharu (Min 6 aksara)</label>
+          <input id="pw-new" type="password" required minlength="6" />
+        </div>
+        <div id="pw-form-error" class="alert-error hidden"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline close-modal" data-modal="modal-password">Batal</button>
+          <button type="submit" class="btn btn-primary">Kemas Kini</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
