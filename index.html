@@ -1025,11 +1025,48 @@
         <div class="access-selector">
           <div class="access-selector-header">
             <label>Pilih Akses Yang Diberikan Sahaja *</label>
-            <div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-quick-catalog" style="padding:4px 10px;font-size:0.78rem;">+ Tambah Produk Baru</button>
               <button type="button" class="btn-link" id="btn-select-all">Pilih Semua</button>
               <button type="button" class="btn-link" id="btn-clear-all">Kosongkan</button>
             </div>
           </div>
+
+          <div id="quick-catalog-box" class="hidden" style="background:var(--surface-2);border:1.5px solid rgba(212,175,55,0.55);border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:0.85rem;color:var(--primary);">Tambah Produk / Link Baru Terus</strong>
+              <button type="button" class="btn-link" id="btn-close-quick-catalog" style="color:var(--text-muted);">Tutup</button>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="qcat-category" style="font-size:0.78rem;">Kategori *</label>
+                <select id="qcat-category" style="padding:8px 10px;font-size:0.84rem;">
+                  <option value="playbook">Playbook</option>
+                  <option value="sistem">Sistem</option>
+                  <option value="nota">Nota</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="qcat-title" style="font-size:0.78rem;">Nama Produk *</label>
+                <input id="qcat-title" type="text" placeholder="Contoh: Playbook AI Terbaru" style="padding:8px 10px;font-size:0.84rem;" />
+              </div>
+            </div>
+            <div class="form-row" style="margin-top:8px;">
+              <div class="field">
+                <label for="qcat-url" style="font-size:0.78rem;">Pautan (URL) *</label>
+                <input id="qcat-url" type="url" placeholder="https://..." style="padding:8px 10px;font-size:0.84rem;" />
+              </div>
+              <div class="field">
+                <label for="qcat-desc" style="font-size:0.78rem;">Keterangan Ringkas (Pilihan)</label>
+                <input id="qcat-desc" type="text" placeholder="Huraian ringkas produk" style="padding:8px 10px;font-size:0.84rem;" />
+              </div>
+            </div>
+            <div id="quick-catalog-error" class="alert-error hidden" style="margin-top:8px;"></div>
+            <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-quick-catalog">Simpan &amp; Tambah ke Pilihan</button>
+            </div>
+          </div>
+
           <div id="buyer-access-checkboxes" class="access-groups"></div>
         </div>
 
@@ -1490,15 +1527,26 @@
         }
       }
 
+      const deletedCatSet = new Set([
+        ...(Array.isArray(localDb.deletedCatalogIds) ? localDb.deletedCatalogIds : []),
+        ...(Array.isArray(cloudDb.deletedCatalogIds) ? cloudDb.deletedCatalogIds : [])
+      ]);
+
       const catMap = new Map();
       for (const c of [...cloudDb.catalog, ...localDb.catalog]) {
-        if (!catMap.has(c.id)) catMap.set(c.id, c);
+        if (deletedCatSet.has(c.id)) continue;
+        if (!catMap.has(c.id)) {
+          catMap.set(c.id, c);
+        } else {
+          catMap.set(c.id, pickNewer(catMap.get(c.id), c));
+        }
       }
 
       const merged = {
         users: Array.from(userMap.values()),
         catalog: Array.from(catMap.values()),
-        deletedEmails: Array.from(deletedSet)
+        deletedEmails: Array.from(deletedSet),
+        deletedCatalogIds: Array.from(deletedCatSet)
       };
 
       const changedCloud = JSON.stringify(merged.users) !== JSON.stringify(cloudDb.users) ||
@@ -1845,6 +1893,8 @@
     async function openBuyerModal(buyer = null) {
       const db = await getDb();
       $('#buyer-form-error').classList.add('hidden');
+      $('#quick-catalog-box').classList.add('hidden');
+      $('#quick-catalog-error').classList.add('hidden');
       if (buyer) {
         $('#modal-buyer-title').textContent = 'Edit Akses & Maklumat Pembeli';
         $('#buyer-id').value = buyer.id;
@@ -2095,12 +2145,14 @@
         if (!confirm(`Padam "${target.dataset.title}" daripada katalog?`)) return;
         const db = await getDb();
         db.catalog = db.catalog.filter((c) => c.id !== target.dataset.id);
+        if (!Array.isArray(db.deletedCatalogIds)) db.deletedCatalogIds = [];
+        if (!db.deletedCatalogIds.includes(target.dataset.id)) db.deletedCatalogIds.push(target.dataset.id);
         for (const u of db.users) {
           if (Array.isArray(u.accessIds)) {
             u.accessIds = u.accessIds.filter((id) => id !== target.dataset.id);
           }
         }
-        saveDb(db);
+        await saveDb(db);
         showToast('Produk berjaya dipadam.');
         await loadAdminData();
       }
@@ -2273,6 +2325,63 @@
       showToast('Sambungan awan diputuskan. Kembali ke mod tempatan.');
     });
 
+    $('#btn-toggle-quick-catalog').addEventListener('click', () => {
+      $('#quick-catalog-error').classList.add('hidden');
+      $('#quick-catalog-box').classList.toggle('hidden');
+    });
+
+    $('#btn-close-quick-catalog').addEventListener('click', () => {
+      $('#quick-catalog-box').classList.add('hidden');
+    });
+
+    $('#btn-save-quick-catalog').addEventListener('click', async () => {
+      const errEl = $('#quick-catalog-error');
+      errEl.classList.add('hidden');
+
+      const category = $('#qcat-category').value;
+      const title = $('#qcat-title').value.trim();
+      const url = $('#qcat-url').value.trim();
+      const description = $('#qcat-desc').value.trim();
+
+      if (!title) {
+        errEl.textContent = 'Sila masukkan nama produk.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      try {
+        new URL(url);
+      } catch {
+        errEl.textContent = 'URL tidak sah. Pastikan bermula dengan https://';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const currentChecked = [...$$('input[name="accessIds"]:checked')].map((el) => el.value);
+      const db = await getDb();
+      const newItem = {
+        id: randomId(category),
+        category,
+        title,
+        url,
+        image: '',
+        description,
+        updatedAt: new Date().toISOString()
+      };
+      db.catalog.push(newItem);
+      await saveDb(db);
+
+      currentChecked.push(newItem.id);
+      renderAccessCheckboxes(db.catalog, currentChecked);
+
+      $('#qcat-title').value = '';
+      $('#qcat-url').value = '';
+      $('#qcat-desc').value = '';
+      $('#quick-catalog-box').classList.add('hidden');
+
+      showToast(`"${title}" ditambah ke katalog & dipilih untuk akses!`);
+      await loadAdminData();
+    });
+
     $('#btn-hero-new-buyer').addEventListener('click', () => openBuyerModal(null));
     $('#btn-new-buyer').addEventListener('click', () => openBuyerModal(null));
     $('#btn-gen-pw').addEventListener('click', () => {
@@ -2426,6 +2535,7 @@
           item.url = url;
           item.image = image;
           item.description = description;
+          item.updatedAt = new Date().toISOString();
         }
         showToast('Produk berjaya dikemas kini.');
       } else {
@@ -2435,12 +2545,13 @@
           title,
           url,
           image,
-          description
+          description,
+          updatedAt: new Date().toISOString()
         });
         showToast('Produk baharu berjaya ditambah.');
       }
 
-      saveDb(db);
+      await saveDb(db);
       closeModal('modal-catalog');
       await loadAdminData();
     });
