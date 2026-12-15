@@ -256,9 +256,126 @@
 
     /* Stats */
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
-    .stat-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
-    .stat-value { font-size: 1.75rem; font-weight: 800; margin-top: 4px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(212, 175, 55, 0.65);
+    }
+    .stat-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: linear-gradient(135deg, #f3e8ff, #fef3c7);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      display: grid; place-items: center; font-size: 1.35rem; flex-shrink: 0;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.75rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .stat-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Animated Mascot & Hero */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-16deg); }
+      50% { transform: rotate(10deg); }
+      75% { transform: rotate(-12deg); }
+    }
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @keyframes sparklePulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .admin-hero {
+      background: linear-gradient(135deg, #2e1065 0%, #5b21b6 58%, #7e22ce 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      border-radius: 18px;
+      padding: 20px 26px;
+      margin-bottom: 22px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .admin-hero::after {
+      content: '';
+      position: absolute;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.2), transparent 70%);
+      top: -80px; right: -40px;
+      pointer-events: none;
+    }
+    .admin-hero-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      min-width: 260px;
+      z-index: 1;
+    }
+    .mascot-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(253, 230, 138, 0.55);
+      border-radius: 18px;
+      padding: 6px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .mascot-btn:hover {
+      transform: scale(1.06) rotate(-2deg);
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .mascot-svg {
+      width: 82px;
+      height: 82px;
+      display: block;
+      animation: floatBob 3.2s ease-in-out infinite;
+    }
+    .mascot-arm {
+      transform-origin: 76px 58px;
+      animation: waveHand 2.4s ease-in-out infinite;
+    }
+    .mascot-eyes {
+      transform-origin: 50px 42px;
+      animation: blinkEyes 4.2s infinite;
+    }
+    .mascot-sparkle {
+      transform-origin: center;
+      animation: sparklePulse 2.2s ease-in-out infinite;
+    }
+    .speech-bubble {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(253, 230, 138, 0.4);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      color: #fef9c3;
+      margin-top: 8px;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .admin-hero h2 { margin: 0; font-size: 1.25rem; }
+    .admin-hero p { margin: 2px 0 0; font-size: 0.86rem; opacity: 0.9; }
+    .admin-hero-actions { display: flex; gap: 10px; z-index: 1; flex-wrap: wrap; }
 
     /* Tabs */
     .tabs-bar { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 20px; flex-wrap: wrap; }
@@ -313,13 +430,37 @@
     }
     .catalog-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; box-shadow: var(--shadow);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      padding: 0; box-shadow: var(--shadow); overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .catalog-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    .catalog-cover {
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      background: linear-gradient(135deg, #2e1065, #5b21b6);
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .catalog-cover img,
+    .catalog-cover svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .catalog-card-body {
+      padding: 16px 18px 12px;
+      flex: 1;
     }
     .catalog-card h4 { margin: 8px 0 4px; font-size: 1.02rem; }
     .catalog-card p { margin: 0; font-size: 0.84rem; color: var(--text-muted); }
     .catalog-url { font-size: 0.78rem; color: var(--primary); word-break: break-all; margin-top: 6px; }
-    .catalog-card-footer { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--surface-2); }
+    .catalog-card-footer { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 18px 16px; border-top: 1px solid var(--surface-2); }
 
     /* Buyer Portal */
     .hero-banner {
@@ -448,9 +589,33 @@
     <!-- BUYER PORTAL VIEW -->
     <main id="buyer-view" class="container hidden">
       <div class="hero-banner">
-        <div>
-          <h2 id="buyer-welcome">Selamat Datang</h2>
-          <p>Berikut adalah senarai Playbook, Sistem dan Nota yang telah diberi akses kepada akaun anda.</p>
+        <div style="display:flex;align-items:center;gap:18px;flex:1;min-width:250px;">
+          <div class="mascot-btn" style="cursor:default;">
+            <svg class="mascot-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <circle class="mascot-sparkle" cx="16" cy="22" r="3" fill="#fde68a"/>
+              <circle class="mascot-sparkle" cx="86" cy="20" r="2.5" fill="#fde68a"/>
+              <line x1="50" y1="10" x2="50" y2="20" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="50" cy="8" r="4.5" fill="#fde047"/>
+              <rect x="26" y="20" width="48" height="36" rx="14" fill="#ffffff" stroke="#d4af37" stroke-width="2.5"/>
+              <rect x="33" y="28" width="34" height="20" rx="8" fill="#2e1065"/>
+              <g class="mascot-eyes">
+                <circle cx="42" cy="38" r="3.5" fill="#fde68a"/>
+                <circle cx="58" cy="38" r="3.5" fill="#fde68a"/>
+              </g>
+              <path d="M44 44 Q50 48 56 44" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+              <rect x="30" y="58" width="40" height="28" rx="12" fill="#f3e8ff" stroke="#d4af37" stroke-width="2.5"/>
+              <circle cx="50" cy="72" r="6" fill="#5b21b6" stroke="#d4af37" stroke-width="1.5"/>
+              <g class="mascot-arm">
+                <path d="M72 62 Q86 52 84 40" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="84" cy="38" r="4.5" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+              </g>
+              <path d="M28 64 Q18 70 20 80" fill="none" stroke="#fde68a" stroke-width="5.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="buyer-welcome">Selamat Datang</h2>
+            <p>Berikut adalah senarai Playbook, Sistem dan Nota yang telah diberi akses kepada akaun anda.</p>
+          </div>
         </div>
         <div class="hero-count">
           <span id="buyer-access-count">0</span>
@@ -468,18 +633,67 @@
 
     <!-- ADMIN VIEW -->
     <main id="admin-view" class="container hidden">
+      <div class="admin-hero">
+        <div class="admin-hero-left">
+          <button type="button" class="mascot-btn" id="btn-mascot" title="Klik saya untuk tip pantas!">
+            <svg class="mascot-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <circle class="mascot-sparkle" cx="15" cy="24" r="3" fill="#fde68a"/>
+              <circle class="mascot-sparkle" cx="85" cy="18" r="2.8" fill="#fde68a"/>
+              <line x1="50" y1="10" x2="50" y2="20" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="50" cy="8" r="4.5" fill="#fde047"/>
+              <rect x="26" y="20" width="48" height="36" rx="14" fill="#ffffff" stroke="#d4af37" stroke-width="2.5"/>
+              <rect x="33" y="28" width="34" height="20" rx="8" fill="#2e1065"/>
+              <g class="mascot-eyes">
+                <circle cx="42" cy="38" r="3.5" fill="#fde68a"/>
+                <circle cx="58" cy="38" r="3.5" fill="#fde68a"/>
+              </g>
+              <path d="M44 44 Q50 48 56 44" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+              <rect x="30" y="58" width="40" height="28" rx="12" fill="#f3e8ff" stroke="#d4af37" stroke-width="2.5"/>
+              <circle cx="50" cy="72" r="6" fill="#5b21b6" stroke="#d4af37" stroke-width="1.5"/>
+              <g class="mascot-arm">
+                <path d="M72 62 Q86 52 84 40" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="84" cy="38" r="4.5" fill="#fff" stroke="#d4af37" stroke-width="1.5"/>
+              </g>
+              <path d="M28 64 Q18 70 20 80" fill="none" stroke="#fde68a" stroke-width="5.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div>
+            <h2>Pusat Kawalan Penawaran Digital</h2>
+            <p>Urus akses pembeli, jana pautan log masuk peribadi, dan pantau katalog produk anda.</p>
+            <div class="speech-bubble" id="mascot-bubble">
+              Hai Admin! Klik saya untuk tip pantas atau daftar pembeli baharu.
+            </div>
+          </div>
+        </div>
+        <div class="admin-hero-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-hero-new-buyer">+ Daftar Pembeli</button>
+        </div>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-label">Jumlah Pembeli</div>
-          <div class="stat-value" id="stat-buyers">0</div>
+          <div>
+            <div class="stat-label">Jumlah Pembeli</div>
+            <div class="stat-value" id="stat-buyers">0</div>
+            <div class="stat-sub">Pelanggan berdaftar</div>
+          </div>
+          <div class="stat-icon">👥</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Pembeli Aktif</div>
-          <div class="stat-value" id="stat-active">0</div>
+          <div>
+            <div class="stat-label">Pembeli Aktif</div>
+            <div class="stat-value" id="stat-active">0</div>
+            <div class="stat-sub">Akses sedang berjalan</div>
+          </div>
+          <div class="stat-icon">✅</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Jumlah Produk</div>
-          <div class="stat-value" id="stat-catalog">0</div>
+          <div>
+            <div class="stat-label">Jumlah Produk</div>
+            <div class="stat-value" id="stat-catalog">0</div>
+            <div class="stat-sub" id="stat-catalog-sub">Playbook • Sistem • Nota</div>
+          </div>
+          <div class="stat-icon">📚</div>
         </div>
       </div>
 
@@ -660,6 +874,10 @@
           <input id="cat-url" type="url" required placeholder="https://..." />
         </div>
         <div class="field">
+          <label for="cat-image">URL Gambar Muka Depan (Pilihan)</label>
+          <input id="cat-image" type="url" placeholder="https://.../gambar.png (biarkan kosong untuk gambar automatik)" />
+        </div>
+        <div class="field">
           <label for="cat-desc">Keterangan Ringkas</label>
           <input id="cat-desc" type="text" placeholder="Huraian ringkas mengenai produk ini" />
         </div>
@@ -708,6 +926,87 @@
       sistem: 'Sistem',
       nota: 'Nota'
     };
+
+    const COVER_ART = {
+      'pb-antigravity': {
+        g1: '#2e1065', g2: '#6d28d9', accent: '#f59e0b',
+        icon: '<circle cx="240" cy="70" r="34" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M240 42 L252 74 L240 68 L228 74 Z" fill="#fde68a"/><circle cx="240" cy="70" r="6" fill="#fff"/>'
+      },
+      'pb-appsheet': {
+        g1: '#1e1b4b', g2: '#4f46e5', accent: '#38bdf8',
+        icon: '<rect x="214" y="40" width="52" height="60" rx="8" fill="rgba(255,255,255,0.14)" stroke="#fde68a" stroke-width="2"/><rect x="222" y="50" width="16" height="16" rx="3" fill="#fde68a"/><rect x="242" y="50" width="16" height="16" rx="3" fill="#fff" opacity="0.85"/><rect x="222" y="70" width="36" height="8" rx="3" fill="#fff" opacity="0.65"/><rect x="222" y="82" width="24" height="8" rx="3" fill="#fde68a" opacity="0.8"/>'
+      },
+      'pb-powerbi': {
+        g1: '#451a03', g2: '#b45309', accent: '#fde047',
+        icon: '<rect x="214" y="70" width="12" height="28" rx="3" fill="#fde68a"/><rect x="232" y="54" width="12" height="44" rx="3" fill="#fff"/><rect x="250" y="42" width="12" height="56" rx="3" fill="#facc15"/><path d="M210 100 H268" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>'
+      },
+      'pb-gworkspace': {
+        g1: '#3b0764', g2: '#7e22ce', accent: '#34d399',
+        icon: '<rect x="212" y="44" width="24" height="24" rx="5" fill="#fde68a"/><rect x="242" y="44" width="24" height="24" rx="5" fill="#fff" opacity="0.9"/><rect x="212" y="74" width="24" height="24" rx="5" fill="#fff" opacity="0.75"/><rect x="242" y="74" width="24" height="24" rx="5" fill="#d4af37"/>'
+      },
+      'pb-gemini': {
+        g1: '#311042', g2: '#9333ea', accent: '#f9a8d4',
+        icon: '<path d="M240 36 Q244 66 274 70 Q244 74 240 104 Q236 74 206 70 Q236 66 240 36 Z" fill="#fde68a"/><circle cx="268" cy="46" r="5" fill="#fff" opacity="0.85"/>'
+      },
+      'sys-surau': {
+        g1: '#064e3b', g2: '#0f766e', accent: '#fde68a',
+        icon: '<path d="M214 96 V72 Q240 40 266 72 V96 Z" fill="rgba(255,255,255,0.16)" stroke="#fde68a" stroke-width="2.2"/><path d="M240 36 V44" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/><circle cx="240" cy="34" r="3.5" fill="#fde68a"/><rect x="232" y="76" width="16" height="20" rx="8" fill="#fde68a"/>'
+      },
+      'sys-niagix-dok': {
+        g1: '#1e1b4b', g2: '#0f766e', accent: '#fde68a',
+        icon: '<rect x="216" y="38" width="48" height="62" rx="6" fill="rgba(255,255,255,0.14)" stroke="#fde68a" stroke-width="2"/><path d="M226 54 H254 M226 66 H254 M226 78 H244" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="252" cy="84" r="9" fill="#fde68a"/><path d="M248 84 L251 87 L257 81" fill="none" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>'
+      },
+      'sys-niagix': {
+        g1: '#2e1065', g2: '#0d9488', accent: '#d4af37',
+        icon: '<polygon points="240,38 268,54 268,86 240,102 212,86 212,54" fill="rgba(255,255,255,0.14)" stroke="#fde68a" stroke-width="2.2"/><path d="M230 82 V58 L250 82 V58" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+      },
+      'nota-masteracademiq': {
+        g1: '#4c1d95', g2: '#b45309', accent: '#fde68a',
+        icon: '<path d="M208 62 L240 46 L272 62 L240 78 Z" fill="#fde68a"/><path d="M220 69 V86 Q240 96 260 86 V69" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M268 64 V86" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>'
+      },
+      'nota-rajatiktok': {
+        g1: '#2e1065', g2: '#be185d', accent: '#fde68a',
+        icon: '<circle cx="240" cy="70" r="28" fill="rgba(255,255,255,0.14)" stroke="#fde68a" stroke-width="2.2"/><polygon points="234,58 254,70 234,82" fill="#fde68a"/>'
+      },
+      'nota-masterazrul': {
+        g1: '#3b0764', g2: '#a16207', accent: '#fef08a',
+        icon: '<path d="M214 44 H238 Q240 44 240 50 V96 Q230 90 214 94 Z" fill="rgba(255,255,255,0.18)" stroke="#fde68a" stroke-width="2"/><path d="M266 44 H242 Q240 44 240 50 V96 Q250 90 266 94 Z" fill="rgba(255,255,255,0.12)" stroke="#fde68a" stroke-width="2"/>'
+      }
+    };
+
+    function getCatalogCoverHtml(item) {
+      if (item.image) {
+        return `<div class="catalog-cover"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" /></div>`;
+      }
+      const fallbackByCat = {
+        playbook: { g1: '#2e1065', g2: '#6d28d9', icon: '<rect x="218" y="42" width="44" height="56" rx="6" fill="rgba(255,255,255,0.16)" stroke="#fde68a" stroke-width="2"/><path d="M228 58 H252 M228 70 H252 M228 82 H244" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>' },
+        sistem: { g1: '#064e3b', g2: '#0f766e', icon: '<circle cx="240" cy="70" r="24" fill="none" stroke="#fde68a" stroke-width="2.5"/><circle cx="240" cy="70" r="9" fill="#fde68a"/>' },
+        nota: { g1: '#4c1d95', g2: '#b45309', icon: '<path d="M218 44 H262 V96 H218 Z" fill="rgba(255,255,255,0.15)" stroke="#fde68a" stroke-width="2"/><path d="M228 60 H252 M228 72 H252 M228 84 H244" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' }
+      };
+      const art = COVER_ART[item.id] || fallbackByCat[item.category] || fallbackByCat.playbook;
+      const catLabel = (CATEGORY_LABELS[item.category] || 'PRODUK').toUpperCase();
+      return `
+        <div class="catalog-cover">
+          <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="grad-${escapeHtml(item.id)}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${art.g1}" />
+                <stop offset="100%" stop-color="${art.g2}" />
+              </linearGradient>
+            </defs>
+            <rect width="320" height="140" fill="url(#grad-${escapeHtml(item.id)})" />
+            <circle cx="290" cy="18" r="55" fill="rgba(253,230,138,0.10)" />
+            <circle cx="26" cy="126" r="46" fill="rgba(255,255,255,0.07)" />
+            <rect x="18" y="20" width="76" height="22" rx="11" fill="rgba(255,255,255,0.16)" stroke="rgba(253,230,138,0.55)" stroke-width="1" />
+            <text x="56" y="34" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700" font-family="Inter, sans-serif" letter-spacing="1">${catLabel}</text>
+            <text x="18" y="68" fill="#ffffff" font-size="14.5" font-weight="800" font-family="Inter, sans-serif">${escapeHtml(item.title.slice(0, 22))}</text>
+            ${item.title.length > 22 ? `<text x="18" y="88" fill="#fde68a" font-size="13" font-weight="700" font-family="Inter, sans-serif">${escapeHtml(item.title.slice(22, 42))}</text>` : ''}
+            <line x1="18" y1="106" x2="90" y2="106" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round" />
+            ${art.icon}
+          </svg>
+        </div>
+      `;
+    }
 
     const DEFAULT_CATALOG = [
       { id: 'pb-antigravity', category: 'playbook', title: 'Antigravity Playbook', url: 'https://g2pmtgedola.github.io/antigravity-playbook/', description: 'Panduan lengkap dan strategi penggunaan Antigravity.' },
@@ -976,7 +1275,8 @@
           <div class="catalog-grid">
             ${groupItems.map((item) => `
               <article class="catalog-card">
-                <div>
+                ${getCatalogCoverHtml(item)}
+                <div class="catalog-card-body">
                   <span class="tag tag-${item.category}">${CATEGORY_LABELS[item.category]}</span>
                   <h4>${escapeHtml(item.title)}</h4>
                   <p>${escapeHtml(item.description || 'Akses penuh telah diaktifkan untuk akaun anda.')}</p>
@@ -997,9 +1297,13 @@
     async function loadAdminData() {
       const db = await getDb();
       const buyers = db.users.filter((u) => u.role === 'buyer');
+      const pbCount = db.catalog.filter((c) => c.category === 'playbook').length;
+      const sysCount = db.catalog.filter((c) => c.category === 'sistem').length;
+      const notaCount = db.catalog.filter((c) => c.category === 'nota').length;
       $('#stat-buyers').textContent = String(buyers.length);
       $('#stat-active').textContent = String(buyers.filter((b) => b.active).length);
       $('#stat-catalog').textContent = String(db.catalog.length);
+      $('#stat-catalog-sub').textContent = `${pbCount} Playbook • ${sysCount} Sistem • ${notaCount} Nota`;
 
       renderBuyersList(db);
       renderAdminCatalog(db);
@@ -1067,7 +1371,8 @@
 
       grid.innerHTML = items.map((item) => `
         <article class="catalog-card">
-          <div>
+          ${getCatalogCoverHtml(item)}
+          <div class="catalog-card-body">
             <span class="tag tag-${item.category}">${CATEGORY_LABELS[item.category]}</span>
             <h4>${escapeHtml(item.title)}</h4>
             <p>${escapeHtml(item.description || '')}</p>
@@ -1348,6 +1653,7 @@
         $('#cat-category').value = item.category;
         $('#cat-title').value = item.title;
         $('#cat-url').value = item.url;
+        $('#cat-image').value = item.image || '';
         $('#cat-desc').value = item.description || '';
         $('#catalog-form-error').classList.add('hidden');
         openModal('modal-catalog');
@@ -1463,6 +1769,23 @@
       renderBuyersList(db);
     });
 
+    const MASCOT_TIPS = [
+      'Tip: Klik "Salin Link Akses" untuk hantar pautan log masuk terus ke WhatsApp pelanggan!',
+      'Tip: Pelanggan hanya nampak produk yang anda tandakan untuk mereka sahaja.',
+      'Tip: Gunakan "Eksport Sandaran" secara berkala supaya senarai pembeli anda sentiasa selamat.',
+      'Tip: Anda boleh tambah atau ubah gambar muka depan produk di tab Katalog Link!'
+    ];
+    let mascotTipIndex = 0;
+
+    $('#btn-mascot').addEventListener('click', () => {
+      mascotTipIndex = (mascotTipIndex + 1) % MASCOT_TIPS.length;
+      const bubble = $('#mascot-bubble');
+      bubble.textContent = MASCOT_TIPS[mascotTipIndex];
+      bubble.style.transform = 'scale(1.03)';
+      setTimeout(() => { bubble.style.transform = 'scale(1)'; }, 180);
+    });
+
+    $('#btn-hero-new-buyer').addEventListener('click', () => openBuyerModal(null));
     $('#btn-new-buyer').addEventListener('click', () => openBuyerModal(null));
     $('#btn-gen-pw').addEventListener('click', () => {
       $('#buyer-password').value = generatePassword(8);
@@ -1591,12 +1914,14 @@
       const category = $('#cat-category').value;
       const title = $('#cat-title').value.trim();
       const url = $('#cat-url').value.trim();
+      const image = $('#cat-image').value.trim();
       const description = $('#cat-desc').value.trim();
 
       try {
         new URL(url);
+        if (image) new URL(image);
       } catch {
-        errEl.textContent = 'URL tidak sah. Pastikan bermula dengan https://';
+        errEl.textContent = 'URL pautan atau gambar tidak sah. Pastikan bermula dengan https://';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1608,6 +1933,7 @@
           item.category = category;
           item.title = title;
           item.url = url;
+          item.image = image;
           item.description = description;
         }
         showToast('Produk berjaya dikemas kini.');
@@ -1617,6 +1943,7 @@
           category,
           title,
           url,
+          image,
           description
         });
         showToast('Produk baharu berjaya ditambah.');
